@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 9) Flexbox (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee; --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="number"], input[type="range"], select{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px; width:100%;
+  }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+
+  .stage{
+    margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:12px; background:
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      #0b1220;
+  }
+  .flexwrap{
+    border:1px solid #25324a; border-radius:12px; padding:10px;
+    height:260px; overflow:auto; position:relative;
+    background:
+      linear-gradient(transparent 129px,#0e172b 130px) 0 0/100% 100% no-repeat; /* ana/çapraz eksen görselleştirme */
+  }
+  .axes{
+    position:absolute; inset:8px; pointer-events:none; font-size:.8rem; color:#9fb0cc;
+  }
+  .axes .ax{ position:absolute; padding:2px 6px; border-radius:999px; background:#091226; border:1px solid #203257 }
+  .axes .main{ top:6px; left:6px }
+  .axes .cross{ top:30px; left:6px }
+
+  .flex{
+    display:flex; gap:12px;           /* gap kontrol edilecek */
+    width:100%; min-height:120px;     /* container boyu kontrol edilecek */
+    border-radius:10px; padding:10px;
+    background:#0b1220;
+  }
+  .item{
+    display:flex; align-items:center; justify-content:center;
+    min-width:40px; min-height:40px; padding:10px;
+    color:#0b1220; font-weight:700; border-radius:10px;
+  }
+  .item.A{ background:#22d3ee }
+  .item.B{ background:#f59e0b }
+  .item.C{ background:#a78bfa }
+  .item.D{ background:#34d399 }
+  .item.E{ background:#fb7185 }
+
+  .mini{ display:grid; grid-template-columns: repeat(3,1fr); gap:8px }
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{
+    margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem
+  }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+</style>
+</head>
+<body>
+
+<!-- ===== 9. FLEX ===== -->
+<section id="flex">
+  <h2>9️⃣ Flexbox</h2>
+  <p class="muted">Flex; eksen tabanlı hizalama makinesi. <b>Ana eksen</b> (direction) boyunca dağıt, <b>çapraz eksen</b> boyunca hizala. Sarma (wrap), boşluk (gap), öğe önceliği (order) ve esneme (flex) ile düzeni akışkan tut.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li>Konteyner: <code>display:flex</code>, <code>flex-direction</code> (<code>row</code> / <code>column</code>), <code>flex-wrap</code>, <code>gap</code>.</li>
+        <li>Hizalama (konteyner):
+          <ul>
+            <li><code>justify-content</code> → ana eksen</li>
+            <li><code>align-items</code> → çapraz eksen (tek satır)</li>
+            <li><code>align-content</code> → <b>çok satır</b> sarma olduğunda</li>
+          </ul>
+        </li>
+        <li>Öğe bazlı: <code>order</code>, <code>align-self</code>, <code>flex</code> (= <code>grow shrink basis</code>).</li>
+        <li>Kısayol: <code>flex:1</code> → <code>1 1 0%</code>; <code>flex:0</code> → <code>0 1 auto</code>.</li>
+      </ul>
+      <div class="tip">
+        <b>Kural:</b> Yatay menü → <code>row + justify-content</code>; kart ızgarası → <code>wrap + gap</code>; yan panel → elemanda <code>flex-basis</code> ver, diğerine <code>flex:1</code>.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="demo">
+      <!-- Konteyner kontrolleri -->
+      <div class="row">
+        <label>flex-direction</label>
+        <div class="seg" id="dir">
+          <button data-v="row" class="active">row</button>
+          <button data-v="row-reverse">row-reverse</button>
+          <button data-v="column">column</button>
+          <button data-v="column-reverse">column-reverse</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>flex-wrap</label>
+        <div class="seg" id="wrap">
+          <button data-v="nowrap" class="active">nowrap</button>
+          <button data-v="wrap">wrap</button>
+          <button data-v="wrap-reverse">wrap-reverse</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>gap (px)</label>
+        <input id="gap" type="range" min="0" max="40" value="12" />
+      </div>
+      <div class="row">
+        <label>justify-content</label>
+        <div class="seg" id="jc">
+          <button data-v="flex-start" class="active">flex-start</button>
+          <button data-v="center">center</button>
+          <button data-v="flex-end">flex-end</button>
+          <button data-v="space-between">space-between</button>
+          <button data-v="space-around">space-around</button>
+          <button data-v="space-evenly">space-evenly</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>align-items</label>
+        <div class="seg" id="ai">
+          <button data-v="stretch" class="active">stretch</button>
+          <button data-v="flex-start">flex-start</button>
+          <button data-v="center">center</button>
+          <button data-v="flex-end">flex-end</button>
+          <button data-v="baseline">baseline</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>align-content<br><small>(wrap’ta etkili)</small></label>
+        <div class="seg" id="ac">
+          <button data-v="normal" class="active">normal</button>
+          <button data-v="center">center</button>
+          <button data-v="flex-start">flex-start</button>
+          <button data-v="flex-end">flex-end</button>
+          <button data-v="space-between">space-between</button>
+          <button data-v="space-around">space-around</button>
+          <button data-v="space-evenly">space-evenly</button>
+          <button data-v="stretch">stretch</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Konteyner yüksekliği</label>
+        <input id="h" type="range" min="120" max="420" value="180" />
+      </div>
+
+      <!-- Sahne -->
+      <div class="stage">
+        <div class="flexwrap" id="wrapBox">
+          <div class="axes">
+            <span class="ax main" id="axMain">main: row</span>
+            <span class="ax cross" id="axCross">cross: column</span>
+          </div>
+          <div class="flex" id="flex">
+            <div class="item A" id="A">A</div>
+            <div class="item B" id="B" style="font-size:1.4rem">B</div>
+            <div class="item C" id="C">C</div>
+            <div class="item D" id="D">D</div>
+            <div class="item E" id="E">E</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Öğeler (flex/order/align-self) -->
+      <div class="row">
+        <label>Öğe seç</label>
+        <select id="active">
+          <option value="A">A</option>
+          <option value="B" selected>B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+          <option value="E">E</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>flex-grow / shrink</label>
+        <div class="mini">
+          <input id="grow" type="number" min="0" max="9" value="0" />
+          <input id="shrink" type="number" min="0" max="9" value="1" />
+          <input id="basis" type="text" value="auto" />
+        </div>
+      </div>
+      <div class="row">
+        <label>order / align-self</label>
+        <div class="mini">
+          <input id="order" type="number" min="-10" max="10" value="0" />
+          <select id="self">
+            <option>auto</option><option>flex-start</option><option selected>center</option>
+            <option>flex-end</option><option>stretch</option><option>baseline</option>
+          </select>
+          <div></div>
+        </div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+
+      <div class="tip">
+        <b>Hızlı reçete:</b> Kart ızgarası → <code>.list{display:flex;flex-wrap:wrap;gap:16px}</code> &nbsp;
+        <code>.card{flex:1 1 clamp(220px,30%,360px)}</code>.  
+        Ana/çapraz ekseni karıştırırsan: “direction ana ekseni belirler; <code>justify-*</code> ana, <code>align-*</code> çapraz.”
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+
+  const flex = $('#flex'), wrapBox = $('#wrapBox'), out = $('#cssOut');
+  const axMain = $('#axMain'), axCross = $('#axCross');
+
+  // Container controls
+  function bindSeg(id, cb){
+    $$('#'+id+' button').forEach(b=>b.addEventListener('click', ()=>{
+      $$('#'+id+' button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); cb(b.dataset.v);
+      render();
+    }));
+  }
+
+  bindSeg('dir', v=>{
+    flex.style.flexDirection = v;
+    const isRow = v.startsWith('row');
+    axMain.textContent  = 'main: ' + (isRow ? 'row' : 'column');
+    axCross.textContent = 'cross: ' + (isRow ? 'column' : 'row');
+  });
+
+  bindSeg('wrap', v=>{ flex.style.flexWrap = v; });
+  $('#gap').addEventListener('input', e=>{ flex.style.gap = e.target.value+'px'; render(); });
+
+  bindSeg('jc', v=>{ flex.style.justifyContent = v; });
+  bindSeg('ai', v=>{ flex.style.alignItems = v; });
+  bindSeg('ac', v=>{ flex.style.alignContent = v; });
+
+  $('#h').addEventListener('input', e=>{ wrapBox.style.height = e.target.value+'px'; render(); });
+
+  // Item controls
+  const activeSel = $('#active'), grow = $('#grow'), shrink = $('#shrink'), basis = $('#basis');
+  const order = $('#order'), self = $('#self');
+
+  function activeEl(){ return $('#'+activeSel.value); }
+
+  function applyItem(){
+    const el = activeEl();
+    const b  = basis.value.trim();
+    el.style.flexGrow = +grow.value;
+    el.style.flexShrink = +shrink.value;
+    el.style.flexBasis = b ? b : 'auto';
+    el.style.order = +order.value;
+    el.style.alignSelf = self.value;
+    render();
+  }
+  [activeSel,grow,shrink,basis,order,self].forEach(inp=>inp.addEventListener('input', applyItem));
+
+  function render(){
+    // container dump
+    const cs = getComputedStyle(flex);
+    const item = activeEl();
+    const is = getComputedStyle(item);
+
+    out.textContent =
+`.flex{
+  display: flex;
+  flex-direction: ${cs.flexDirection};
+  flex-wrap: ${cs.flexWrap};
+  gap: ${cs.gap};
+  justify-content: ${cs.justifyContent};
+  align-items: ${cs.alignItems};
+  align-content: ${cs.alignContent};
+}
+#${item.id}{
+  order: ${is.order};
+  align-self: ${is.alignSelf};
+  flex: ${is.flexGrow} ${is.flexShrink} ${is.flexBasis};
+}`;
+  }
+
+  // Başlat
+  (function init(){
+    // varsayılanlar
+    flex.style.flexDirection='row';
+    flex.style.flexWrap='nowrap';
+    flex.style.gap='12px';
+    flex.style.justifyContent='flex-start';
+    flex.style.alignItems='stretch';
+    flex.style.alignContent='normal';
+    wrapBox.style.height='180px';
+    applyItem(); // B için ayarlar
+    render();
+  })();
+</script>
+
+</body>
+</html>

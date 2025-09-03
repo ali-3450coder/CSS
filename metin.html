@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 3) Metin & Fontlar (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.1fr .9fr; gap:22px }
+  @media (max-width:900px){ .grid{ grid-template-columns:1fr } }
+
+  /* === DEMO KARTI === */
+  .demo{
+    background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px;
+  }
+  .row{ display:grid; grid-template-columns: 160px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  select, input[type="text"], input[type="number"], input[type="range"]{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px;
+  }
+  .seg{
+    display:flex; flex-wrap:wrap; gap:6px;
+  }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+  .preview{
+    margin-top:12px; border:1px dashed #2a3b5a; border-radius:12px; padding:16px; background:#0b1220;
+    min-height:140px; position:relative; overflow:auto;
+  }
+  .preview p{ margin:0 0 .8rem }
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{
+    margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem
+  }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+  .kbd{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+</style>
+</head>
+<body>
+
+<!-- ===== 3. METİN ===== -->
+<section id="metin">
+  <h2>3️⃣ Metin & Fontlar</h2>
+  <p class="muted">Yazı; font ailesi, boyut, ağırlık ve satır geometrisinin birlikte uyumudur. Solda özet; sağda canlı kontrol paneli.</p>
+
+  <div class="grid">
+    <!-- === SOL: BİLGİ KARTI === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>font-family</code> → Yedek diz (stack) yaz: <code>"Inter", "Segoe UI", Arial, sans-serif</code>.</li>
+        <li><code>font-size</code> → Akışkanlık için <code>rem</code> / <code>clamp()</code> tercih et.</li>
+        <li><code>font-weight</code> → 100–900; değişken fontlarda tüm aralık kullanılabilir.</li>
+        <li><code>line-height</code> → Birim <b>yok</b> (ör. <code>1.5</code>) önerilir → boyut değişince oran korunur.</li>
+        <li><code>letter-spacing</code>, <code>word-spacing</code> → Mikro tipografi (heading’de hafif ↑, metinde genelde 0/negatif değil).</li>
+        <li><code>text-align</code> → <code>left</code>/<code>center</code>/<code>right</code>/<code>justify</code> (tam-yasla; tireleme gerekebilir).</li>
+        <li><code>text-transform</code> → <code>uppercase</code>/<code>lowercase</code>/<code>capitalize</code>.</li>
+        <li><code>text-decoration</code> → <code>underline</code> + <code>text-underline-offset</code>/<code>text-decoration-thickness</code>.</li>
+        <li>Yazı yönü: <code>writing-mode</code> (<code>horizontal-tb</code>, <code>vertical-rl</code>), <code>text-orientation</code> (dikeyde harf yönü).</li>
+        <li>Taşma: <code>overflow-wrap</code> (<code>break-word</code>), <code>white-space</code> (<code>nowrap</code>, <code>pre</code>, <code>pre-wrap</code>…).</li>
+        <li>İpucu: <code>currentColor</code> → ikon/kenarlık/metin uyumlu; link alt çizgisini offset/thickness ile okunaklı yap.</li>
+      </ul>
+
+      <div class="tip">
+        <b>Altın oran ≠ zorunlu.</b> Paragraf için çoğu Latin fontta iyi başlangıç: <code>font-size: 1rem</code>, <code>line-height: 1.5–1.7</code>.  
+        Başlıklarda <code>letter-spacing</code>’i çok az ↑ (0.01–0.04em), küçük metinde ↓ yapma.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="demo">
+      <!-- Font ve metrikler -->
+      <div class="row">
+        <label>Font family</label>
+        <select id="family">
+          <option value='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif' selected>System UI stack</option>
+          <option value='"Georgia", "Times New Roman", serif'>Serif – Georgia</option>
+          <option value='"Arial", "Helvetica", sans-serif'>Sans – Arial</option>
+          <option value='"Courier New", Courier, monospace'>Monospace – Courier New</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Font size (px)</label>
+        <input id="size" type="range" min="10" max="40" value="18" />
+      </div>
+      <div class="row">
+        <label>Font weight</label>
+        <input id="weight" type="range" min="100" max="900" step="50" value="400" />
+      </div>
+      <div class="row">
+        <label>Line-height</label>
+        <input id="lh" type="range" min="1" max="2.2" step="0.05" value="1.6" />
+      </div>
+      <div class="row">
+        <label>Letter-spacing (em)</label>
+        <input id="ls" type="range" min="-0.05" max="0.2" step="0.005" value="0" />
+      </div>
+      <div class="row">
+        <label>Word-spacing (px)</label>
+        <input id="ws" type="range" min="0" max="20" step="1" value="0" />
+      </div>
+
+      <!-- Hizalama / Dönüşüm / Süsleme -->
+      <div class="row">
+        <label>text-align</label>
+        <div class="seg" id="align">
+          <button data-v="start" class="active">start</button>
+          <button data-v="center">center</button>
+          <button data-v="end">end</button>
+          <button data-v="justify">justify</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>text-transform</label>
+        <div class="seg" id="transform">
+          <button data-v="none" class="active">none</button>
+          <button data-v="uppercase">uppercase</button>
+          <button data-v="capitalize">capitalize</button>
+          <button data-v="lowercase">lowercase</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>text-decoration</label>
+        <div class="seg" id="deco">
+          <button data-v="none" class="active">none</button>
+          <button data-v="underline">underline</button>
+          <button data-v="line-through">line-through</button>
+          <button data-v="overline">overline</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Underline offset (px)</label>
+        <input id="uoff" type="range" min="0" max="12" step="1" value="3" />
+      </div>
+      <div class="row">
+        <label>Underline thickness (px)</label>
+        <input id="uth" type="range" min="1" max="8" step="1" value="2" />
+      </div>
+
+      <!-- Yazı yönü / Taşma -->
+      <div class="row">
+        <label>Yazı yönü</label>
+        <div class="seg" id="dir">
+          <button data-v="ltr" class="active">LTR</button>
+          <button data-v="rtl">RTL</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>writing-mode</label>
+        <div class="seg" id="wm">
+          <button data-v="horizontal-tb" class="active">horizontal-tb</button>
+          <button data-v="vertical-rl">vertical-rl</button>
+          <button data-v="vertical-lr">vertical-lr</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>text-orientation</label>
+        <div class="seg" id="orient">
+          <button data-v="mixed" class="active">mixed</button>
+          <button data-v="upright">upright</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>white-space</label>
+        <div class="seg" id="wsMode">
+          <button data-v="normal" class="active">normal</button>
+          <button data-v="nowrap">nowrap</button>
+          <button data-v="pre">pre</button>
+          <button data-v="pre-wrap">pre-wrap</button>
+          <button data-v="pre-line">pre-line</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>overflow-wrap</label>
+        <div class="seg" id="ow">
+          <button data-v="normal" class="active">normal</button>
+          <button data-v="anywhere">anywhere</button>
+          <button data-v="break-word">break-word</button>
+        </div>
+      </div>
+
+      <!-- Önizleme -->
+      <div class="preview" id="preview" dir="ltr">
+        <p class="lead"><strong>Metin demosu:</strong> Bu alan, sağdaki kontrollerle değişen tipografik kuralları canlı gösterir.</p>
+        <p>“Typography is the craft of endowing human language with a durable visual form.” — Robert Bringhurst</p>
+        <p>Taşma testi: SüüperuzuuunKelimeSınamasıSupercalifragilisticexpialidocious-TürkiyeCumhuriyetiDevletDemiryolları</p>
+        <p class="small">Not: <span class="kbd">white-space</span> ve <span class="kbd">overflow-wrap</span> birlikte, çok uzun satırlarda kırılmayı kontrol eder.</p>
+      </div>
+
+      <!-- Üretilen CSS -->
+      <span class="badge" id="stat">canlı css</span>
+      <pre id="code"></pre>
+
+      <div class="tip">
+        <b>Pratik set:</b>
+<pre>body{
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+a{
+  color: #93c5fd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Yardımcılar
+  const $ = (s,root=document)=>root.querySelector(s);
+  const $$= (s,root=document)=>[...root.querySelectorAll(s)];
+  const cssTarget = $('#preview');
+  const out = $('#code'), stat=$('#stat');
+
+  const ctrl = {
+    family: $('#family'), size: $('#size'), weight: $('#weight'), lh: $('#lh'),
+    ls: $('#ls'), ws: $('#ws'), uoff: $('#uoff'), uth: $('#uth')
+  };
+
+  // Seg gruplarını bağla
+  function bindSeg(id, prop, onChange){
+    $$('#'+id+' button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        $$('#'+id+' button').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const val = btn.dataset.v;
+        if(prop === 'dir'){ cssTarget.setAttribute('dir', val); } // RTL/LTR attribute
+        else if(prop) cssTarget.style[prop] = val;
+        if(onChange) onChange(val);
+        render();
+      });
+    });
+  }
+
+  // Bağlantılar
+  ctrl.family.addEventListener('input', ()=>{ cssTarget.style.fontFamily = ctrl.family.value; render(); });
+  ctrl.size  .addEventListener('input', ()=>{ cssTarget.style.fontSize   = ctrl.size.value+'px'; render(); });
+  ctrl.weight.addEventListener('input', ()=>{ cssTarget.style.fontWeight = ctrl.weight.value; render(); });
+  ctrl.lh    .addEventListener('input', ()=>{ cssTarget.style.lineHeight = ctrl.lh.value; render(); });
+  ctrl.ls    .addEventListener('input', ()=>{ cssTarget.style.letterSpacing = ctrl.ls.value+'em'; render(); });
+  ctrl.ws    .addEventListener('input', ()=>{ cssTarget.style.wordSpacing = ctrl.ws.value+'px'; render(); });
+
+  bindSeg('align','textAlign');
+  bindSeg('transform','textTransform');
+  bindSeg('deco','textDecorationLine');
+  bindSeg('dir','dir'); // özel
+  bindSeg('wm','writingMode');
+  bindSeg('orient','textOrientation');
+  bindSeg('wsMode','whiteSpace');
+  bindSeg('ow','overflowWrap');
+
+  // underline offset/thickness modern özellikler
+  ctrl.uoff.addEventListener('input', ()=>{
+    cssTarget.style.textUnderlineOffset = ctrl.uoff.value+'px'; render();
+  });
+  ctrl.uth.addEventListener('input', ()=>{
+    cssTarget.style.textDecorationThickness = ctrl.uth.value+'px'; render();
+  });
+
+  function render(){
+    // Canlı CSS dökümü – sadece önemli olanları yazar
+    const cs = getComputedStyle(cssTarget);
+    const lines = [
+      `.preview{`,
+      `  font-family: ${cs.fontFamily};`,
+      `  font-size: ${cs.fontSize};`,
+      `  font-weight: ${cs.fontWeight};`,
+      `  line-height: ${cs.lineHeight};`,
+      `  letter-spacing: ${cs.letterSpacing};`,
+      `  word-spacing: ${cs.wordSpacing};`,
+      `  text-align: ${cs.textAlign};`,
+      `  text-transform: ${cs.textTransform};`,
+      `  text-decoration-line: ${cs.textDecorationLine || 'none'};`,
+      `  text-underline-offset: ${cs.textUnderlineOffset || 'auto'};`,
+      `  text-decoration-thickness: ${cs.textDecorationThickness || 'auto'};`,
+      `  writing-mode: ${cs.writingMode};`,
+      `  text-orientation: ${cs.textOrientation};`,
+      `  white-space: ${cs.whiteSpace};`,
+      `  overflow-wrap: ${cs.overflowWrap};`,
+      `  direction: ${cssTarget.getAttribute('dir')};`,
+      `}`
+    ];
+    out.textContent = lines.join('\n');
+    stat.textContent = 'canlı css ('+Date.now().toString().slice(-5)+')';
+  }
+
+  // Başlangıç değerlerini uygula
+  (function init(){
+    cssTarget.style.fontFamily = ctrl.family.value;
+    cssTarget.style.fontSize   = ctrl.size.value+'px';
+    cssTarget.style.fontWeight = ctrl.weight.value;
+    cssTarget.style.lineHeight = ctrl.lh.value;
+    cssTarget.style.letterSpacing = ctrl.ls.value+'em';
+    cssTarget.style.wordSpacing   = ctrl.ws.value+'px';
+    cssTarget.style.textUnderlineOffset = ctrl.uoff.value+'px';
+    cssTarget.style.textDecorationThickness = ctrl.uth.value+'px';
+    render();
+  })();
+</script>
+
+</body>
+</html>

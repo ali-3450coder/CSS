@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 13) Görsel Efektler (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee; --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: linear-gradient(135deg,#1f2937,#0f172a);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.85); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; margin-bottom:12px }
+  .demo.sample{ width:220px; height:120px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.2rem; color:#fff }
+
+  .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="range"],input[type="color"],input[type="text"],select{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:6px 10px; width:100%;
+  }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:6px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{ margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+
+  /* Backdrop test alanı */
+  .backdropWrap{ background:url('https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?q=80&w=1200&auto=format&fit=crop') center/cover; padding:20px; border-radius:12px }
+  .glass{ backdrop-filter: blur(6px) saturate(120%); background:rgba(255,255,255,.08); border-radius:12px; padding:20px; color:#fff; font-weight:600 }
+</style>
+</head>
+<body>
+
+<!-- ===== 13. EFEKTLER ===== -->
+<section id="efektler">
+  <h2>1️⃣3️⃣ Görsel Efektler</h2>
+  <p class="muted">Görsel vurgular için gölgeler, filtreler, cam efektleri ve karışım modları. Aşağıdaki panellerden canlıca dene.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>box-shadow</code>, <code>text-shadow</code> → gölge derinliği ve vurgu.</li>
+        <li><b>Filtreler</b> (<code>filter</code>): <code>blur()</code>, <code>brightness()</code>, <code>contrast()</code>, <code>grayscale()</code>, <code>sepia()</code>, <code>hue-rotate()</code>.</li>
+        <li><code>backdrop-filter</code>: altındaki arka planı bulanıklaştırır veya renklendirir (cam efekti).</li>
+        <li><code>mix-blend-mode</code>: katmanların birleşim tarzı (<code>multiply</code>, <code>screen</code>, <code>overlay</code> …).</li>
+      </ul>
+      <div class="tip">
+        <b>Kural:</b> Hafif <code>box-shadow</code> → derinlik; kuvvetli <code>filter:blur</code> → arka plan vurgusu;  
+        <code>backdrop-filter</code> → cam, <code>mix-blend-mode</code> → Photoshop karışımları.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo">
+      <div class="row">
+        <label>box-shadow</label>
+        <input id="bs" type="text" value="4px 6px 18px rgba(0,0,0,.4)" />
+      </div>
+      <div class="row">
+        <label>text-shadow</label>
+        <input id="ts" type="text" value="2px 2px 6px crimson" />
+      </div>
+      <div class="row">
+        <label>filter</label>
+        <input id="fl" type="text" value="blur(2px) brightness(1.1)" />
+      </div>
+      <div class="row">
+        <label>mix-blend-mode</label>
+        <select id="mb">
+          <option>normal</option><option>multiply</option><option>screen</option><option>overlay</option>
+          <option>darken</option><option>lighten</option><option>difference</option><option>exclusion</option>
+        </select>
+      </div>
+      <div class="stage">
+        <div id="sample" class="demo sample">Efekt</div>
+      </div>
+
+      <!-- Backdrop cam efekti -->
+      <div class="backdropWrap" style="margin-top:14px">
+        <div class="glass">backdrop-filter örneği: cam efekti</div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  const sample = document.getElementById('sample');
+  const bs = document.getElementById('bs');
+  const ts = document.getElementById('ts');
+  const fl = document.getElementById('fl');
+  const mb = document.getElementById('mb');
+  const out = document.getElementById('cssOut');
+
+  function apply(){
+    sample.style.boxShadow = bs.value;
+    sample.style.textShadow = ts.value;
+    sample.style.filter = fl.value;
+    sample.style.mixBlendMode = mb.value;
+    render();
+  }
+  [bs,ts,fl,mb].forEach(inp=>inp.addEventListener('input', apply));
+
+  function render(){
+    out.textContent =
+`.sample{
+  box-shadow: ${sample.style.boxShadow || 'none'};
+  text-shadow: ${sample.style.textShadow || 'none'};
+  filter: ${sample.style.filter || 'none'};
+  mix-blend-mode: ${sample.style.mixBlendMode || 'normal'};
+}
+
+/* Cam efekti */
+.glass{
+  backdrop-filter: blur(6px) saturate(120%);
+  background: rgba(255,255,255,.08);
+}`;
+  }
+
+  (function init(){ apply(); })();
+</script>
+
+</body>
+</html>

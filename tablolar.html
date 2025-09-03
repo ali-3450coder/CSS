@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 7) Tablolar (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="text"], input[type="number"], input[type="range"], select{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px;
+  }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+
+  .tablewrap{
+    margin-top:12px; border:1px dashed #2a3b5a; border-radius:12px; padding:12px; background:#0b1220;
+    overflow:auto; max-height:320px;
+  }
+
+  table.demoTable{
+    width:100%;
+    border-collapse: collapse;          /* kontrol panelinden değişecek */
+    table-layout: auto;                 /* kontrol panelinden değişecek */
+    --cell-pad: 10px;                   /* kontrol paneli */
+    --border-w: 1px;                    /* kontrol paneli */
+    --border-c: #3b4f77;                /* kontrol paneli */
+    --stripe: rgba(255,255,255,.04);    /* zebra */
+    color:#e5e7eb;
+  }
+  .demoTable th, .demoTable td{
+    padding: var(--cell-pad);
+    border: var(--border-w) solid var(--border-c);
+    vertical-align: middle;
+  }
+  .demoTable thead th{
+    background:#121a2d;
+    position: static;                   /* sticky modunda değişecek */
+    z-index:1;
+  }
+  .demoTable.zebra tbody tr:nth-child(even){ background: var(--stripe); }
+
+  caption{
+    caption-side: top;                  /* kontrol panelinden değişecek */
+    padding:8px; color:#cbd5e1; font-weight:600;
+  }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{
+    margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem
+  }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+</style>
+</head>
+<body>
+
+<!-- ===== 7. TABLOLAR ===== -->
+<section id="tablolar">
+  <h2>7️⃣ Tablolar</h2>
+  <p class="muted">Tablo düzeni; içerik ölçümleme (auto) veya hızlı sabitleme (fixed) ile yönetilir. Kenarlık birleştirme (<code>border-collapse</code>), başlık konumu (<code>caption-side</code>) ve boş hücre görünürlüğü (<code>empty-cells</code>) kritik ayarlardır. Aşağıda kontrol paneliyle hepsini dene.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>table-layout</code>:
+          <ul>
+            <li><code>auto</code> → İçerik ölçülür; genişlikler içeriğe göre akar.</li>
+            <li><code>fixed</code> → Sütun genişlikleri <b>ilk satır</b> ve <code>colgroup</code> ile belirlenir; hızlı boyanır.</li>
+          </ul>
+        </li>
+        <li><code>border-collapse</code>:
+          <ul>
+            <li><code>collapse</code> → Hücre kenarlıkları tek çizgide birleşir.</li>
+            <li><code>separate</code> + <code>border-spacing</code> → Hücreler arası boşluk.</li>
+          </ul>
+        </li>
+        <li><code>caption-side</code>: <code>top</code> / <code>bottom</code></li>
+        <li><code>empty-cells</code>: <code>show</code> / <code>hide</code> (yalnız <code>separate</code> modunda etkili).</li>
+        <li>Bonus:
+          <ul>
+            <li>Şerit: <code>tbody tr:nth-child(even)</code></li>
+            <li>Yapışkan başlık: <code>position: sticky; top: 0;</code> (kaydırmalı kap içinde)</li>
+            <li>Sütun genişliği: <code>&lt;colgroup&gt;</code> ile kontrol</li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="tip">
+        <b>Performans:</b> Veri tablolarında sıkça <code>table-layout: fixed</code> + belirlenmiş <code>colgroup</code> kullanılır.  
+        <b>Erişilebilirlik:</b> <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, <code>&lt;tfoot&gt;</code>, <code>scope</code> özniteliği.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="demo">
+      <!-- Satır 1 -->
+      <div class="row">
+        <label>table-layout</label>
+        <div class="seg" id="tl">
+          <button data-v="auto" class="active">auto</button>
+          <button data-v="fixed">fixed</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>border-collapse</label>
+        <div class="seg" id="bc">
+          <button data-v="collapse" class="active">collapse</button>
+          <button data-v="separate">separate</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>border-spacing (px)</label>
+        <input id="bsp" type="range" min="0" max="24" value="0" />
+      </div>
+      <div class="row">
+        <label>caption-side</label>
+        <div class="seg" id="cap">
+          <button data-v="top" class="active">top</button>
+          <button data-v="bottom">bottom</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>empty-cells</label>
+        <div class="seg" id="ec">
+          <button data-v="show" class="active">show</button>
+          <button data-v="hide">hide</button>
+        </div>
+      </div>
+
+      <!-- Satır 2 -->
+      <div class="row">
+        <label>Hücre padding (px)</label>
+        <input id="pad" type="range" min="4" max="24" value="10" />
+      </div>
+      <div class="row">
+        <label>Border kalınlığı (px)</label>
+        <input id="bw" type="range" min="0" max="6" value="1" />
+      </div>
+      <div class="row">
+        <label>Border rengi</label>
+        <input id="bcColor" type="text" value="#3b4f77" />
+      </div>
+      <div class="row">
+        <label>Zebra şerit</label>
+        <div class="seg" id="zb">
+          <button data-v="on" class="active">açık</button>
+          <button data-v="off">kapalı</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Sticky başlık</label>
+        <div class="seg" id="st">
+          <button data-v="on" class="active">açık</button>
+          <button data-v="off">kapalı</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Görünür yükseklik</label>
+        <input id="vh" type="range" min="160" max="520" value="320" />
+      </div>
+
+      <!-- Satır 3: Sütun genişliği -->
+      <div class="row">
+        <label>colgroup genişlikleri</label>
+        <div class="seg" style="gap:8px;flex-wrap:wrap">
+          <input id="c1" type="number" min="60" max="400" value="180" title="Ad (px)" />
+          <input id="c2" type="number" min="60" max="400" value="90"  title="Yaş (px)" />
+          <input id="c3" type="number" min="60" max="400" value="160" title="Şehir (px)" />
+          <input id="c4" type="number" min="60" max="400" value="220" title="Not (px)" />
+        </div>
+      </div>
+
+      <!-- TABLO SAHNE -->
+      <div class="tablewrap" id="wrap">
+        <table class="demoTable" id="table" style="empty-cells: show;">
+          <caption>Tablo Örneği</caption>
+
+          <!-- Sütun genişliklerini kontrol eden colgroup -->
+          <colgroup>
+            <col id="col1" style="width:180px">
+            <col id="col2" style="width:90px">
+            <col id="col3" style="width:160px">
+            <col id="col4" style="width:220px">
+          </colgroup>
+
+          <thead>
+            <tr>
+              <th scope="col">Ad</th>
+              <th scope="col" style="text-align:right">Yaş</th>
+              <th scope="col">Şehir</th>
+              <th scope="col">Not</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Ali</td><td style="text-align:right">25</td><td>İzmir</td><td>—</td></tr>
+            <tr><td>Ayşe</td><td style="text-align:right">30</td><td>İstanbul</td><td></td></tr>
+            <tr><td>Veli</td><td style="text-align:right">28</td><td>Ankara</td><td>Ek not</td></tr>
+            <tr><td>Elif</td><td style="text-align:right">26</td><td>Bursa</td><td></td></tr>
+            <tr><td>Mehmet</td><td style="text-align:right">34</td><td>Konya</td><td>—</td></tr>
+            <tr><td>Zeynep</td><td style="text-align:right">22</td><td>Antalya</td><td></td></tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Toplam Kayıt</th>
+              <td style="text-align:right">6</td>
+              <td colspan="2">Boş hücreler <code>empty-cells</code> ile göster/gizle</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+
+      <div class="tip">
+        <b>Hızlı reçete:</b> Büyük veri listelerinde <code>table-layout: fixed</code> + <code>colgroup</code> + sticky başlık + sarmalayıcıdaki <code>overflow:auto</code>.  
+        <b>Rakam hizası:</b> Sayısal sütunları <code>text-align:right</code> yap, başlığa da uygula.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+  const table = $('#table'), wrap = $('#wrap'), out = $('#cssOut');
+
+  // === Bağlayıcılar ===
+  function bindSeg(id, cb){
+    $$('#'+id+' button').forEach(b=>b.addEventListener('click', ()=>{
+      $$('#'+id+' button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      cb(b.dataset.v);
+    }));
+  }
+
+  // table-layout
+  bindSeg('tl', v=>{ table.style.tableLayout = v; render(); });
+
+  // border-collapse
+  bindSeg('bc', v=>{
+    table.style.borderCollapse = v;
+    // separate ise spacing açık, collapse ise 0
+    if(v==='separate'){
+      const px = $('#bsp').value;
+      table.style.borderSpacing = px+'px';
+    } else {
+      table.style.borderSpacing = '0';
+    }
+    render();
+  });
+
+  // border-spacing
+  $('#bsp').addEventListener('input', e=>{
+    if(getComputedStyle(table).borderCollapse === 'separate'){
+      table.style.borderSpacing = e.target.value+'px';
+      render();
+    }
+  });
+
+  // caption-side
+  bindSeg('cap', v=>{
+    table.querySelector('caption').style.captionSide = v;
+    render();
+  });
+
+  // empty-cells
+  bindSeg('ec', v=>{
+    table.style.emptyCells = v;
+    render();
+  });
+
+  // padding, border width, border color
+  $('#pad').addEventListener('input', e=>{
+    table.style.setProperty('--cell-pad', e.target.value+'px'); render();
+  });
+  $('#bw').addEventListener('input', e=>{
+    table.style.setProperty('--border-w', e.target.value+'px'); render();
+  });
+  $('#bcColor').addEventListener('input', e=>{
+    table.style.setProperty('--border-c', e.target.value); render();
+  });
+
+  // zebra
+  bindSeg('zb', v=>{
+    table.classList.toggle('zebra', v==='on'); render();
+  });
+
+  // sticky header
+  bindSeg('st', v=>{
+    const sticky = v==='on';
+    $$('#table thead th').forEach(th=>{
+      th.style.position = sticky ? 'sticky' : 'static';
+      th.style.top = sticky ? '0' : 'auto';
+      th.style.background = sticky ? '#121a2d' : '';
+    });
+    render();
+  });
+
+  // görünür yükseklik (sarmalayıcı)
+  $('#vh').addEventListener('input', e=>{
+    wrap.style.maxHeight = e.target.value+'px'; render();
+  });
+
+  // colgroup genişlikleri
+  const cols = [$('#col1'),$('#col2'),$('#col3'),$('#col4')];
+  ['#c1','#c2','#c3','#c4'].forEach((id,idx)=>{
+    $(id).addEventListener('input', e=>{
+      const v = Math.max(40, +e.target.value|0);
+      cols[idx].style.width = v+'px';
+      render();
+    });
+  });
+
+  function render(){
+    const cs = getComputedStyle(table);
+    out.textContent =
+`table{
+  table-layout: ${cs.tableLayout};
+  border-collapse: ${cs.borderCollapse};
+  border-spacing: ${cs.borderSpacing};
+  empty-cells: ${cs.emptyCells};
+}
+caption{ caption-side: ${getComputedStyle(table.querySelector('caption')).captionSide}; }
+th, td{
+  padding: ${getComputedStyle(table.tBodies[0].rows[0].cells[0]).padding};
+  border: ${getComputedStyle(table.tBodies[0].rows[0].cells[0]).borderTopWidth}
+          ${getComputedStyle(table.tBodies[0].rows[0].cells[0]).borderTopStyle}
+          ${getComputedStyle(table.tBodies[0].rows[0].cells[0]).borderTopColor};
+}
+colgroup col{
+  width: ${cols.map(c=>getComputedStyle(c).width).join(' / ')};
+}
+/* zebra: .demoTable.zebra tbody tr:nth-child(even){ background: var(--stripe); }
+   sticky: thead th{ position: sticky; top: 0; } */`;
+  }
+
+  // Başlat
+  (function init(){
+    table.classList.add('zebra');
+    wrap.style.maxHeight = '320px';
+    render();
+  })();
+</script>
+
+</body>
+</html>

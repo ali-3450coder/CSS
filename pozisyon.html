@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 8) Pozisyonlama (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee; --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="range"], input[type="number"], select{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px; width:100%;
+  }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+
+  .stage{
+    margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:12px; background:
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      #0b1220;
+    display:grid; grid-template-columns: 1fr; gap:12px;
+  }
+
+  /* === Sahne A: relative/absolute/sticky === */
+  .canvas{
+    position:relative;                 /* değiştirilebilir (containing block) */
+    height:220px; border:1px solid #25324a; border-radius:12px; overflow:auto;
+    background:linear-gradient(180deg,#0c1427 0,#0c1427 140px,#0b1220 140px);
+  }
+  .scrollContent{ height:360px; padding:12px; }
+  .chip{ display:inline-block; padding:6px 10px; border-radius:999px; font-size:.8rem; border:1px solid #2b3b5f; background:#0f172a; color:#b9c6dc }
+
+  .abs{
+    position:absolute; inset:auto auto auto auto;  /* top/left/right/bottom JS ile atanır */
+    background:crimson; padding:8px 10px; border-radius:10px; color:#fff; font-weight:600;
+    box-shadow:0 6px 18px rgba(220,20,60,.35);
+  }
+  .stk{
+    position:sticky; top:0;
+    background:royalblue; padding:8px 10px; border-radius:10px; color:#fff; font-weight:600;
+    box-shadow:0 6px 18px rgba(65,105,225,.35);
+  }
+
+  /* === Sahne B: stacking context testi === */
+  .stackwrap{
+    position:relative; height:220px; border:1px solid #25324a; border-radius:12px; overflow:hidden; padding:8px;
+    background:#0b1220;
+  }
+  .plane{
+    position:relative; width:100%; height:100%;
+    isolation:auto; /* toggle ile 'isolation:isolate' yapılabilir */
+  }
+  .cardX{
+    position:absolute; width:160px; height:110px; border-radius:12px; color:#0b1220; display:flex; align-items:end; justify-content:end; padding:8px; font-weight:700;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+    outline:2px solid rgba(255,255,255,.06);
+  }
+  .x1{ left:24px;  top:28px;  background:#22d3ee; }
+  .x2{ left:80px;  top:60px;  background:#f59e0b; }
+  .x3{ left:136px; top:92px;  background:#a78bfa; }
+  .zbadge{
+    position:absolute; top:6px; left:6px; font-size:.75rem; color:#111; background:#fff8; padding:2px 6px; border-radius:999px;
+  }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{
+    margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem
+  }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+</style>
+</head>
+<body>
+
+<!-- ===== 8. POZİSYON ===== -->
+<section id="pozisyon">
+  <h2>8️⃣ Pozisyonlama</h2>
+  <p class="muted">Pozisyon; öğenin akıştaki yerini ve ofsetlerle (top/right/bottom/left) nasıl kaydırılacağını belirler. <code>absolute</code> en yakın “pozisyonlu” atasına göre; <code>fixed</code> viewport’a göre; <code>sticky</code> ise scroll eşiğine kadar normal, sonra “yapışır”. <code>z-index</code> aynı stacking context içinde sıralamayı belirler.</p>
+
+  <div class="grid">
+    <!-- === SOL: TEORİ ÖZETİ === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>position</code>:
+          <ul>
+            <li><code>static</code> (varsayılan) – ofsetler çalışmaz.</li>
+            <li><code>relative</code> – akış yerini korur, ofset ile <i>görsel</i> kaydırır; <b>çocuk absolute</b> için referans olur.</li>
+            <li><code>absolute</code> – akıştan çıkar; <b>en yakın pozisyonlu ata</b>ya göre konumlanır.</li>
+            <li><code>fixed</code> – viewport’a göre sabitlenir.</li>
+            <li><code>sticky</code> – belli eşiğe (<code>top</code>) kadar normal, sonra yapışır.</li>
+          </ul>
+        </li>
+        <li><b>Containing block</b>: Genelde <code>positioned</code> (relative/absolute/fixed/sticky) bir ata oluşturur.</li>
+        <li><b>Stacking context</b> tetikleyicileri:
+          <ul>
+            <li>pozitif <code>z-index</code>’li positioned öğe</li>
+            <li><code>opacity &lt; 1</code>, <code>transform</code>, <code>filter</code>, <code>mix-blend-mode</code>, <code>isolation:isolate</code> …</li>
+          </ul>
+        </li>
+        <li><b>z-index</b>: Yalnız <b>aynı stacking context</b> içinde kıyaslanır. Farklı context’lerde “üstte” olan üstte kalır.</li>
+      </ul>
+
+      <div class="tip">
+        <b>Kural:</b> “Absolute neden sola kaymıyor?” → En yakın pozisyonlu ata yoktur; konteyneri <code>position: relative</code> yap.  
+        <b>Sticky çalışmıyor?</b> Ebeveynin <code>overflow</code>’u ve yeterli scroll alanı olduğundan emin ol.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="demo">
+      <!-- Kontroller – Sahne A -->
+      <div class="row">
+        <label>Canvas (ebeveyn) position</label>
+        <div class="seg" id="parentPos">
+          <button data-v="relative" class="active">relative</button>
+          <button data-v="static">static</button>
+          <button data-v="fixed">fixed (ekranda sabit)</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Hedef kutu (kırmızı/mavi)</label>
+        <div class="seg" id="mode">
+          <button data-v="absolute" class="active">absolute</button>
+          <button data-v="fixed">fixed</button>
+          <button data-v="sticky">sticky</button>
+          <button data-v="relative">relative</button>
+          <button data-v="static">static</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>top / left (px)</label>
+        <div class="seg" style="gap:8px;flex-wrap:wrap">
+          <input id="topV" type="number" value="10" style="max-width:120px" />
+          <input id="leftV" type="number" value="10" style="max-width:120px" />
+        </div>
+      </div>
+      <div class="row">
+        <label>right / bottom (px)</label>
+        <div class="seg" style="gap:8px;flex-wrap:wrap">
+          <input id="rightV" type="number" value="" placeholder="(boş bırakılabilir)" style="max-width:160px" />
+          <input id="botV"   type="number" value="" placeholder="(boş bırakılabilir)" style="max-width:160px" />
+        </div>
+      </div>
+      <div class="row">
+        <label>z-index</label>
+        <input id="zV" type="range" min="-2" max="10" value="1" />
+      </div>
+
+      <!-- Sahne A -->
+      <div class="stage">
+        <div id="canvas" class="canvas">
+          <div class="scrollContent">
+            <span class="chip">Scroll alanı — sticky’yi test et</span>
+            <div id="stk" class="stk">sticky</div>
+            <div id="abs" class="abs">target</div>
+            <p style="margin-top:140px">Alt içerik…</p>
+            <p>“Absolute”, en yakın pozisyonlu ata yoksa sayfa köşesine (ilk containing block) göre hizalanır.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kontroller – Sahne B -->
+      <div class="row" style="margin-top:12px">
+        <label>Stacking context</label>
+        <div class="seg" id="ctx">
+          <button data-v="auto" class="active">auto</button>
+          <button data-v="isolate">isolation:isolate</button>
+          <button data-v="transform">transform: translateZ(0)</button>
+          <button data-v="opacity">opacity: .99</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Z sırası (x1 / x2 / x3)</label>
+        <div class="seg" style="gap:8px;flex-wrap:wrap">
+          <input id="z1" type="number" value="1"  style="max-width:90px" />
+          <input id="z2" type="number" value="2"  style="max-width:90px" />
+          <input id="z3" type="number" value="3"  style="max-width:90px" />
+        </div>
+      </div>
+
+      <!-- Sahne B -->
+      <div class="stage">
+        <div class="stackwrap">
+          <div id="plane" class="plane">
+            <div id="x1" class="cardX x1" style="z-index:1"><span class="zbadge">x1</span>z=1</div>
+            <div id="x2" class="cardX x2" style="z-index:2"><span class="zbadge">x2</span>z=2</div>
+            <div id="x3" class="cardX x3" style="z-index:3"><span class="zbadge">x3</span>z=3</div>
+          </div>
+        </div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+
+      <div class="tip">
+        <b>Hızlı reçete:</b> Bileşen kökünü <code>position: relative</code> yap; içteki etiketi <code>position:absolute; inset:0</code> ile kenarlara esnet.  
+        Global sabit çubuklar: <code>position: fixed; top:0; left:0; right:0;</code>.  
+        Z karmaşası varsa önce “kim yeni stacking context açıyor?” sorusunu sor. Gerekirse <code>isolation:isolate</code>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+  const canvas=$('#canvas'), abs=$('#abs'), stk=$('#stk'), out=$('#cssOut');
+
+  const topV=$('#topV'), leftV=$('#leftV'), rightV=$('#rightV'), botV=$('#botV'), zV=$('#zV');
+
+  // parent position
+  $$('#parentPos button').forEach(b=>b.addEventListener('click', ()=>{
+    $$('#parentPos button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    canvas.style.position = b.dataset.v;
+    // fixed olursa sahneyi ekranın sağ altına sabitleyelim (görmek için)
+    if(b.dataset.v==='fixed'){
+      canvas.style.bottom='16px'; canvas.style.right='16px';
+      canvas.style.left='auto'; canvas.style.top='auto';
+      canvas.style.width='min(560px, 92vw)'; canvas.style.maxWidth='100%';
+    }else{
+      canvas.style.bottom=''; canvas.style.right=''; canvas.style.left=''; canvas.style.top='';
+      canvas.style.width='auto';
+    }
+    render();
+  }));
+
+  // mode (target kutu)
+  $$('#mode button').forEach(b=>b.addEventListener('click', ()=>{
+    $$('#mode button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const m=b.dataset.v;
+
+    // Her ikisini kapat, sonra modu aç
+    abs.style.display='none'; stk.style.display='none';
+
+    if(m==='sticky'){ stk.style.display='inline-block'; }
+    else{ abs.style.display='inline-block'; }
+
+    const el = (m==='sticky') ? stk : abs;
+    el.style.position = m;
+
+    // relative/static’te ofsetlerin etkisi
+    // static: top/left çalışmaz → değerleri sil
+    if(m==='static'){ el.style.top=el.style.left=el.style.right=el.style.bottom=''; }
+    else{ applyOffsets(el); }
+
+    render();
+  }));
+
+  function applyOffsets(el){
+    const vTop=topV.value, vLeft=leftV.value, vRight=rightV.value, vBot=botV.value;
+    el.style.top    = vTop===''  ? '' : vTop+'px';
+    el.style.left   = vLeft==='' ? '' : vLeft+'px';
+    el.style.right  = vRight===''? '' : vRight+'px';
+    el.style.bottom = vBot===''  ? '' : vBot+'px';
+    el.style.zIndex = zV.value;
+  }
+
+  ;[topV,leftV,rightV,botV,zV].forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const current = (getComputedStyle(abs).display!=='none') ? abs : stk;
+      applyOffsets(current);
+      render();
+    });
+  });
+
+  // === Stacking context sahnesi ===
+  const plane=$('#plane'), x1=$('#x1'), x2=$('#x2'), x3=$('#x3');
+  const z1=$('#z1'), z2=$('#z2'), z3=$('#z3');
+
+  $$('#ctx button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#ctx button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    plane.style.isolation='';
+    plane.style.transform='';
+    plane.style.opacity='';
+    if(b.dataset.v==='isolate') plane.style.isolation='isolate';
+    if(b.dataset.v==='transform') plane.style.transform='translateZ(0)'; // yeni context
+    if(b.dataset.v==='opacity') plane.style.opacity='.99';               // yeni context
+    render();
+  }));
+
+  [z1,z2,z3].forEach((i,idx)=>{
+    i.addEventListener('input',()=>{
+      [x1,x2,x3][idx].style.zIndex = i.value;
+      render();
+    });
+  });
+
+  function render(){
+    const target = (getComputedStyle(abs).display!=='none') ? abs : stk;
+    const cssA = getComputedStyle(target);
+    const cssP = getComputedStyle(plane);
+
+    out.textContent =
+`/* Ebeveyn (containing block) */
+.canvas{
+  position: ${getComputedStyle(canvas).position};
+}
+
+/* Hedef kutu */
+.target{
+  position: ${cssA.position};
+  top: ${cssA.top}; right: ${cssA.right}; bottom: ${cssA.bottom}; left: ${cssA.left};
+  z-index: ${cssA.zIndex};
+}
+
+/* Stacking context taşıyıcı */
+.plane{
+  isolation: ${cssP.isolation};
+  transform: ${cssP.transform !== 'none' ? cssP.transform : 'none'};
+  opacity: ${cssP.opacity};
+}
+
+/* Kartların z-index'leri */
+#x1{ z-index: ${getComputedStyle(x1).zIndex}; }
+#x2{ z-index: ${getComputedStyle(x2).zIndex}; }
+#x3{ z-index: ${getComputedStyle(x3).zIndex}; }`;
+  }
+
+  // Başlat
+  (function init(){
+    render();
+  })();
+</script>
+
+</body>
+</html>

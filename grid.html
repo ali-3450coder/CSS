@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 10) Grid Layout (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee; --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="text"], input[type="number"], input[type="range"], textarea, select{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px; width:100%;
+  }
+  textarea{ min-height:84px; font-family:ui-monospace,Menlo,Consolas,monospace }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+
+  .stage{
+    margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:12px; background:
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      #0b1220;
+  }
+  .gridbox{
+    display:grid; gap:12px;
+    grid-template-columns: repeat(4, 1fr);  /* kontrol panelinden değişecek */
+    grid-auto-rows: minmax(40px, auto);
+    border:1px solid #25324a; border-radius:12px; padding:10px; background:#0b1220;
+    min-height:220px;
+  }
+  .cell{
+    display:flex; align-items:center; justify-content:center; border-radius:10px; font-weight:700; color:#0b1220; min-height:44px;
+  }
+  .c1{ background:#22d3ee } .c2{ background:#f59e0b } .c3{ background:#a78bfa }
+  .c4{ background:#34d399 } .c5{ background:#fb7185 } .c6{ background:#60a5fa }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{
+    margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem
+  }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+
+  /* Subgrid gösterimi */
+  .subwrap{ margin-top:14px; border:1px solid #25324a; border-radius:12px; padding:10px; }
+  .parentGrid{ display:grid; grid-template-columns: 1fr 2fr 1fr; gap:10px; }
+  .subcard{ background:#0b1220; border:1px solid #1f2937; border-radius:10px; padding:10px; }
+  .subinner{ display:grid; gap:8px; grid-template-columns: repeat(2,1fr); }
+  .subitem{ background:#12203a; color:#9fb0cc; border-radius:8px; padding:6px 8px; font-size:.9rem }
+  .subnote{ font-size:.8rem; color:#9fb0cc; margin-top:6px }
+</style>
+</head>
+<body>
+
+<!-- ===== 10. GRID ===== -->
+<section id="grid">
+  <h2>🔟 Grid Layout</h2>
+  <p class="muted">Grid, iki eksenli yerleşim makinesidir: sütunlar/satırlar, boşluklar ve alan adlarıyla kalıpları net biçimde tarifler. Aşağıdan şablonu değiştir, öğeleri konumlandır, “areas” ile isimli yerleşim kur.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li>Konteyner: <code>display:grid</code>, <code>grid-template-columns/rows</code>, <code>gap</code>, <code>grid-auto-rows/columns/flow</code>.</li>
+        <li>Hizalama: <code>place-items</code> (özet), <code>justify-items</code>, <code>align-items</code>; çok satır/sütun yerleşiminde <code>place-content</code>.</li>
+        <li>Alanlar: <code>grid-template-areas</code> + öğede <code>grid-area</code> (isimler boşluksuz).</li>
+        <li>Modern:
+          <ul>
+            <li><code>auto-fit</code>/<code>auto-fill</code> + <code>minmax()</code> → akışkan kart ızgaraları.</li>
+            <li><code>subgrid</code> → iç grid’in, ebeveynin çizgilerine hizalanması (tarayıcı desteğine bağlı).</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="tip">
+        <b>Akışkan kart</b>: <code>grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));</code>  
+        <b>Alan şeması</b>:  
+<pre style="margin:6px 0">grid-template-areas:
+  "header header"
+  "nav    main"
+  "footer footer";</pre>
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="demo">
+      <!-- Konteyner kontrolleri -->
+      <div class="row">
+        <label>grid-template-columns</label>
+        <input id="gtc" type="text" value="repeat(4, 1fr)" />
+      </div>
+      <div class="row">
+        <label>grid-template-rows</label>
+        <input id="gtr" type="text" value="masonry (yok) yerine auto / minmax" placeholder="örn: auto auto 1fr" />
+      </div>
+      <div class="row">
+        <label>gap (px)</label>
+        <input id="gap" type="range" min="0" max="40" value="12" />
+      </div>
+      <div class="row">
+        <label>place-items</label>
+        <div class="seg" id="pi">
+          <button data-v="stretch stretch" class="active">stretch</button>
+          <button data-v="center center">center</button>
+          <button data-v="start start">start</button>
+          <button data-v="end end">end</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>place-content</label>
+        <div class="seg" id="pc">
+          <button data-v="normal" class="active">normal</button>
+          <button data-v="center">center</button>
+          <button data-v="space-between">space-between</button>
+          <button data-v="space-around">space-around</button>
+          <button data-v="space-evenly">space-evenly</button>
+          <button data-v="stretch">stretch</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Preset</label>
+        <div class="seg" id="preset">
+          <button data-v="fit">auto-fit 220→1fr</button>
+          <button data-v="fill">auto-fill 180→1fr</button>
+          <button data-v="classic">4 sütun (1fr)</button>
+          <button data-v="areas">Areas (header/nav/main/footer)</button>
+        </div>
+      </div>
+
+      <!-- Sahne -->
+      <div class="stage">
+        <div class="gridbox" id="gridbox">
+          <div class="cell c1" id="i1">1</div>
+          <div class="cell c2" id="i2">2</div>
+          <div class="cell c3" id="i3">3</div>
+          <div class="cell c4" id="i4">4</div>
+          <div class="cell c5" id="i5">5</div>
+          <div class="cell c6" id="i6">6</div>
+        </div>
+      </div>
+
+      <!-- Alanlar (areas) -->
+      <div class="row">
+        <label>grid-template-areas</label>
+        <textarea id="areas" placeholder="Her satır tırnak içinde, boşlukla alan isimleri. Boş yer için '.' kullan."></textarea>
+      </div>
+
+      <!-- Öğeler -->
+      <div class="row">
+        <label>Öğe seç</label>
+        <select id="active">
+          <option value="i1" selected>1</option><option value="i2">2</option><option value="i3">3</option>
+          <option value="i4">4</option><option value="i5">5</option><option value="i6">6</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>grid-column (start / span)</label>
+        <div class="seg" style="gap:8px;flex-wrap:wrap">
+          <input id="gcStart" type="number" min="1" value="auto" placeholder="auto" style="max-width:120px">
+          <input id="gcSpan"  type="number" min="1" value="1"   style="max-width:120px">
+        </div>
+      </div>
+      <div class="row">
+        <label>grid-row (start / span)</label>
+        <div class="seg" style="gap:8px;flex-wrap:wrap">
+          <input id="grStart" type="number" min="1" value="auto" placeholder="auto" style="max-width:120px">
+          <input id="grSpan"  type="number" min="1" value="1"   style="max-width:120px">
+        </div>
+      </div>
+      <div class="row">
+        <label>justify-self / align-self</label>
+        <div class="seg" id="selfs">
+          <select id="js"><option>auto</option><option>start</option><option selected>center</option><option>end</option><option>stretch</option></select>
+          <select id="as"><option>auto</option><option>start</option><option>center</option><option selected>end</option><option>stretch</option></select>
+        </div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+
+      <!-- Subgrid -->
+      <div class="subwrap">
+        <div class="subnote" id="subnote">Subgrid: tarayıcı desteğine göre otomatik.</div>
+        <div class="parentGrid" id="parentGrid">
+          <div class="subcard">
+            <div class="subinner" id="subinner">
+              <div class="subitem">a</div><div class="subitem">b</div>
+              <div class="subitem">c</div><div class="subitem">d</div>
+            </div>
+            <div class="subnote">İç grid, ebeveyn sütunlarına hizalanırsa kart içi kolonlar dış ile aynı çizgiye oturur.</div>
+          </div>
+          <div class="subcard">
+            <div class="subinner">
+              <div class="subitem">e</div><div class="subitem">f</div>
+              <div class="subitem">g</div><div class="subitem">h</div>
+            </div>
+          </div>
+          <div class="subcard">
+            <div class="subinner">
+              <div class="subitem">i</div><div class="subitem">j</div>
+              <div class="subitem">k</div><div class="subitem">l</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip">
+        <b>Pratik reçete:</b> <code>.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}</code>.  
+        Alanlarda isimler boşluksuz olmalı; boş yerler için <code>.</code> kullan.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+  const grid = $('#gridbox'), out = $('#cssOut');
+
+  // === Konteyner kontrolleri ===
+  $('#gtc').addEventListener('input', e=>{ grid.style.gridTemplateColumns = e.target.value; render(); });
+  $('#gtr').addEventListener('input', e=>{ grid.style.gridTemplateRows    = e.target.value; render(); });
+  $('#gap').addEventListener('input', e=>{ grid.style.gap = e.target.value+'px'; render(); });
+
+  function bindSeg(id, cb){
+    $$('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
+      $$('#'+id+' button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); cb(b.dataset.v); render();
+    }));
+  }
+  bindSeg('pi', v=>{ const [ji,ai]=v.split(' '); grid.style.placeItems = ji+' '+ai; });
+  bindSeg('pc', v=>{ grid.style.placeContent = v; });
+
+  // Presetler
+  bindSeg('preset', v=>{
+    if(v==='fit')   $('#gtc').value = 'repeat(auto-fit, minmax(220px, 1fr))';
+    if(v==='fill')  $('#gtc').value = 'repeat(auto-fill, minmax(180px, 1fr))';
+    if(v==='classic') $('#gtc').value = 'repeat(4, 1fr)';
+    if(v==='areas'){
+      $('#gtc').value = '1fr 2fr';
+      $('#gtr').value = 'auto 1fr auto';
+      $('#areas').value = `"header header"\n"nav main"\n"footer footer"`;
+      applyAreas();
+    }
+    grid.style.gridTemplateColumns = $('#gtc').value;
+    grid.style.gridTemplateRows    = $('#gtr').value;
+    render();
+  });
+
+  // Areas
+  const areas = $('#areas');
+  function applyAreas(){
+    const raw = areas.value.trim();
+    if(!raw){ grid.style.gridTemplateAreas='none'; $$('.cell').forEach(c=>c.style.gridArea=''); return; }
+    // grid-template-areas metnini doğrudan uygula
+    const lines = raw.split('\n').map(s=>s.trim());
+    const css   = lines.map(line=>{
+      // tırnak yoksa ekleyelim
+      return line.startsWith('"') ? line : `"${line}"`;
+    }).join(' ');
+    grid.style.gridTemplateAreas = css;
+
+    // Demo eşlemesi: isimler "header/nav/main/footer"
+    // i1→header, i2→nav, i3→main, i4→main, i5→footer, i6 serbest
+    const map = { i1:'header', i2:'nav', i3:'main', i4:'main', i5:'footer' };
+    Object.entries(map).forEach(([id,name])=>{
+      $('#'+id).style.gridArea = name;
+    });
+  }
+  areas.addEventListener('input', ()=>{ applyAreas(); render(); });
+
+  // === Öğeler ===
+  const activeSel = $('#active'), gcStart=$('#gcStart'), gcSpan=$('#gcSpan'), grStart=$('#grStart'), grSpan=$('#grSpan');
+  const js=$('#js'), as=$('#as');
+
+  function activeEl(){ return $('#'+activeSel.value); }
+  function applyItem(){
+    const el = activeEl();
+    const cStart = isNaN(+gcStart.value) ? 'auto' : +gcStart.value;
+    const rStart = isNaN(+grStart.value) ? 'auto' : +grStart.value;
+    const cSpan  = Math.max(1, +gcSpan.value||1);
+    const rSpan  = Math.max(1, +grSpan.value||1);
+
+    el.style.gridColumn = (cStart==='auto' ? 'auto / span '+cSpan : cStart+' / span '+cSpan);
+    el.style.gridRow    = (rStart==='auto' ? 'auto / span '+rSpan : rStart+' / span '+rSpan);
+
+    el.style.justifySelf = js.value;
+    el.style.alignSelf   = as.value;
+    render();
+  }
+  [activeSel,gcStart,gcSpan,grStart,grSpan,js,as].forEach(inp=>inp.addEventListener('input', applyItem));
+
+  // === Subgrid ===
+  const subSupported = CSS.supports('grid-template-columns','subgrid');
+  const subinner = $('#subinner'), subnote = $('#subnote');
+  if(subSupported){
+    // ebeveyn 3 kolon; içerde subgrid ile hizala
+    subinner.style.gridTemplateColumns = 'subgrid';
+    subinner.style.gridColumn = '1 / -1'; // ebeveynin tüm sütunlarına yay
+    subnote.textContent = 'Subgrid destekleniyor: iç grid sütunları ebeveynle hizalı.';
+  }else{
+    subnote.textContent = 'Subgrid desteklenmiyor: fallback = repeat(2,1fr).';
+  }
+
+  // CSS çıktısı
+  function render(){
+    const cs = getComputedStyle(grid);
+    const item = activeEl(); const is = getComputedStyle(item);
+    out.textContent =
+`.grid{
+  display: grid;
+  grid-template-columns: ${cs.gridTemplateColumns};
+  grid-template-rows: ${cs.gridTemplateRows};
+  gap: ${cs.gap};
+  place-items: ${cs.justifyItems} ${cs.alignItems};
+  place-content: ${cs.placeContent};
+  grid-template-areas: ${cs.gridTemplateAreas || 'none'};
+}
+#${item.id}{
+  grid-column: ${is.gridColumnStart} / ${is.gridColumnEnd};
+  grid-row: ${is.gridRowStart} / ${is.gridRowEnd};
+  justify-self: ${is.justifySelf};
+  align-self: ${is.alignSelf};
+}
+/* Subgrid demo */
+.parentGrid{ display:grid; grid-template-columns: 1fr 2fr 1fr; gap:10px; }
+.subinner{ display:grid; grid-template-columns: ${subSupported?'subgrid':'repeat(2,1fr)'}; }`;
+  }
+
+  // Başlat
+  (function init(){
+    grid.style.gridTemplateColumns = $('#gtc').value;
+    grid.style.gridTemplateRows    = '';
+    grid.style.gap = '12px';
+    grid.style.placeItems = 'stretch';
+    grid.style.placeContent = 'normal';
+    applyAreas();      // boş başlasın
+    applyItem();       // seçili öğe ayarları
+    render();
+  })();
+</script>
+
+</body>
+</html>

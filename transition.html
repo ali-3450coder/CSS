@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 15) Geçişler (Transitions) – Canlı Demo</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee; --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.85); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 200px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input, select, textarea{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px; width:100%;
+  }
+  input[type="range"]{ padding:0 }
+
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+
+  .stage{
+    margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:12px; background:
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      #0b1220;
+  }
+
+  /* Örnek kutular */
+  .box{
+    width:160px; height:80px; border-radius:12px; background:var(--accent); color:#0b1220; font-weight:800;
+    display:flex; align-items:center; justify-content:center; user-select:none; cursor:pointer;
+    border:1px solid #1f2937;
+  }
+  .box + .box{ margin-top:10px }
+
+  /* Easing önizleme çizimi */
+  .easePreview{ height:140px; background:#0b1220; border:1px solid #203356; border-radius:10px; position:relative; overflow:hidden }
+  .easePreview canvas{ width:100%; height:100%; display:block }
+  .ping{ position:absolute; top:8px; right:8px; font-size:.8rem; color:#9fb0cc; opacity:.6 }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{ margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+
+  .note{ font-size:.85rem; color:#9ca3af }
+  .green{ color:#34d399 }
+</style>
+</head>
+<body>
+
+<!-- ===== 15. TRANSITION ===== -->
+<section id="transition">
+  <h2>1️⃣5️⃣ Geçişler (Transitions)</h2>
+  <p class="muted">Geçişler, bir CSS değeri değiştiğinde iki değer arasını <b>zamana yayar</b>. Özellik (property), süre (duration), eğri (timing) ve gecikme (delay) ile hissi ayarlarsın.</p>
+
+  <div class="grid">
+    <!-- === SOL: ÖZET === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>transition-property</code>, <code>transition-duration</code>, <code>transition-timing-function</code>, <code>transition-delay</code></li>
+        <li>Kısayol: <code>transition: &lt;prop&gt; &lt;duration&gt; &lt;timing&gt; &lt;delay&gt;</code></li>
+        <li>Easing: <code>linear</code>, <code>ease</code>, <code>ease-in</code>, <code>ease-out</code>, <code>ease-in-out</code>, <code>cubic-bezier()</code></li>
+        <li>Çoklu özellik: <code>transition: color .2s, transform .3s</code></li>
+        <li>Performans: <code>opacity</code>/<code>transform</code> en ucuz; <code>left/top</code> gibi “layout” tetikleyenler pahalıdır.</li>
+      </ul>
+      <div class="tip">
+        <b>Altın kural:</b> “Dönüşen şey transform/opacity olsun.” Diğerleri gerekiyorsa kısa ve basit tut; gerekirse <code>will-change</code> ipucu ver.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="panel">
+      <!-- 1) Geçiş ayarları -->
+      <div class="row">
+        <label>transition-property</label>
+        <div class="seg" id="prop">
+          <button data-v="all" class="active">all</button>
+          <button data-v="background-color">background-color</button>
+          <button data-v="transform">transform</button>
+          <button data-v="opacity">opacity</button>
+          <button data-v="box-shadow">box-shadow</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>duration (ms)</label>
+        <input id="dur" type="range" min="50" max="2000" value="450" />
+      </div>
+      <div class="row">
+        <label>timing-function</label>
+        <div class="seg" id="timing">
+          <button data-v="ease" class="active">ease</button>
+          <button data-v="linear">linear</button>
+          <button data-v="ease-in">ease-in</button>
+          <button data-v="ease-out">ease-out</button>
+          <button data-v="ease-in-out">ease-in-out</button>
+          <button data-v="cubic-bezier(0.2,0.8,0.2,1)">custom</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>delay (ms)</label>
+        <input id="delay" type="range" min="0" max="1500" value="0" />
+      </div>
+      <div class="row">
+        <label>cubic-bezier()</label>
+        <input id="bezier" type="text" value="cubic-bezier(0.2,0.8,0.2,1)" />
+      </div>
+
+      <!-- 2) Hedef kutular -->
+      <div class="stage">
+        <div class="box" id="box1" title="Üzerine gel / tıkla">Kutu 1</div>
+        <div class="box" id="box2" title="Üzerine gel / tıkla" style="background:#f59e0b">Kutu 2</div>
+        <div class="note">* Hover veya tıkla: renk/ölçek/gölge/opacity değişir. <span id="endPing" class="green"></span></div>
+      </div>
+
+      <!-- 3) Easing önizlemesi -->
+      <div class="row" style="margin-top:10px">
+        <label>Easing grafiği</label>
+        <div class="easePreview"><canvas id="easeCanvas"></canvas><span class="ping" id="easeLabel">ease</span></div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+
+      <div class="tip">
+        <b>Hızlı reçete:</b>  
+        - Renk/ölçek: <code>transition: background-color .25s ease, transform .25s ease</code>  
+        - Soft giriş/çıkış: <code>cubic-bezier(.2,.8,.2,1)</code>  
+        - Animasyon mu geçiş mi? *“Bir defalık state değişimi”* → transition; *sürekli/tekrarlı* → animation.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+
+  const box1=$('#box1'), box2=$('#box2'), out=$('#cssOut'), endPing=$('#endPing');
+
+  // Seçenek bağlayıcı
+  function bindSeg(id, cb){
+    $$('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
+      $$('#'+id+' button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); cb(b.dataset.v); render();
+    }));
+  }
+
+  // Geçiş değerleri
+  let prop='all', timing='ease';
+  bindSeg('prop', v=>prop=v);
+  bindSeg('timing', v=>{
+    timing=v;
+    if(v.startsWith('cubic-bezier')) $('#bezier').value=v;
+    drawEase();
+  });
+
+  $('#dur').addEventListener('input', render);
+  $('#delay').addEventListener('input', render);
+  $('#bezier').addEventListener('input', ()=>{
+    timing = $('#bezier').value.trim();
+    // seçili butonları sıfırla ve 'custom'ı aktif say
+    $$('#timing button').forEach(x=>x.classList.remove('active'));
+    $$('#timing button')[5].classList.add('active');
+    drawEase(); render();
+  });
+
+  // Hover / click davranışı: hedef stiller
+  function applyTargets(el, over){
+    if(prop==='transform' || prop==='all'){
+      el.style.transform = over ? 'scale(1.12) translateY(-3px)' : 'none';
+    }
+    if(prop==='background-color' || prop==='all'){
+      el.style.background = over ? 'crimson' : (el.id==='box2' ? '#f59e0b' : 'var(--accent)');
+    }
+    if(prop==='opacity' || prop==='all'){
+      el.style.opacity = over ? '0.8' : '1';
+    }
+    if(prop==='box-shadow' || prop==='all'){
+      el.style.boxShadow = over ? '0 10px 30px rgba(0,0,0,.35)' : 'none';
+    }
+  }
+
+  function attachInteractivity(el){
+    // hover
+    el.addEventListener('mouseenter', ()=>applyTargets(el,true));
+    el.addEventListener('mouseleave', ()=>applyTargets(el,false));
+    // click toggle (mobil için de)
+    el.addEventListener('click', ()=>{
+      const over = el.getAttribute('data-on')!=='1';
+      el.setAttribute('data-on', over?'1':'0');
+      applyTargets(el, over);
+    });
+    // transitionend ping
+    el.addEventListener('transitionend', (ev)=>{
+      endPing.textContent = `transitionend: ${ev.propertyName} (${Math.round(ev.elapsedTime*1000)}ms)`;
+      setTimeout(()=>endPing.textContent='', 1500);
+    });
+  }
+  [box1,box2].forEach(attachInteractivity);
+
+  function render(){
+    const d = $('#dur').value|0, dl = $('#delay').value|0;
+    const tf = timing;
+    const css = `${prop} ${d}ms ${tf} ${dl}ms`;
+
+    [box1,box2].forEach(el=>{
+      el.style.transition = css;
+      // performans notu: transform/opacity en ucuz
+      el.style.willChange = (prop==='all' || prop.includes('transform') || prop.includes('opacity')) ? 'transform, opacity' : '';
+    });
+
+    out.textContent =
+`.box{
+  transition: ${css};
+  ${ (prop==='all' || prop.includes('transform') || prop.includes('opacity')) ? 'will-change: transform, opacity;' : '' }
+}
+/* Örnek hedef stiller (hover/tık) */
+.box:hover{ transform: scale(1.12) translateY(-3px); }
+.box:hover{ background: crimson; }
+.box:hover{ box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.box:hover{ opacity: .8; }`;
+  }
+
+  // Easing önizleme: cubic-bezier çizimi
+  function drawEase(){
+    const label=$('#easeLabel'), canvas=$('#easeCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width = canvas.clientWidth * devicePixelRatio;
+    const h = canvas.height = canvas.clientHeight * devicePixelRatio;
+    ctx.clearRect(0,0,w,h);
+
+    // grid
+    ctx.globalAlpha=.2; ctx.strokeStyle='#93c5fd'; ctx.lineWidth=1;
+    ctx.beginPath();
+    for(let i=0;i<=10;i++){ const x=i*w/10; ctx.moveTo(x,0); ctx.lineTo(x,h); }
+    for(let i=0;i<=10;i++){ const y=i*h/10; ctx.moveTo(0,y); ctx.lineTo(w,y); }
+    ctx.stroke(); ctx.globalAlpha=1;
+
+    // parse timing
+    let tf = timing;
+    if(!tf.startsWith('cubic-bezier')){ // named easings
+      const map={
+        'linear':'cubic-bezier(0,0,1,1)',
+        'ease':'cubic-bezier(.25,.1,.25,1)',
+        'ease-in':'cubic-bezier(.42,0,1,1)',
+        'ease-out':'cubic-bezier(0,0,.58,1)',
+        'ease-in-out':'cubic-bezier(.42,0,.58,1)'
+      };
+      tf = map[tf] || 'cubic-bezier(.25,.1,.25,1)';
+    }
+    label.textContent = (tf.startsWith('cubic-bezier') ? tf : timing);
+
+    // extract points
+    const nums = tf.match(/-?[\d.]+/g).map(Number);
+    const [x1,y1,x2,y2] = nums;
+
+    // cubic bezier function
+    function B(p0,p1,p2,p3,t){
+      const u=1-t; return u*u*u*p0 + 3*u*u*t*p1 + 3*u*t*t*p2 + t*t*t*p3;
+    }
+
+    ctx.strokeStyle='#22d3ee'; ctx.lineWidth=2;
+    ctx.beginPath();
+    for(let i=0;i<=100;i++){
+      const t=i/100;
+      const x=B(0,x1,x2,1,t)*w;
+      const y=(1-B(0,y1,y2,1,t))*h;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    // control handles
+    ctx.fillStyle='#f59e0b';
+    const p1={x:x1*w,y:(1-y1)*h}, p2={x:x2*w,y:(1-y2)*h};
+    ctx.beginPath(); ctx.arc(p1.x,p1.y,6,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(p2.x,p2.y,6,0,Math.PI*2); ctx.fill();
+  }
+
+  (function init(){
+    render(); drawEase();
+    // responsive canvas
+    window.addEventListener('resize', drawEase);
+  })();
+</script>
+
+</body>
+</html>

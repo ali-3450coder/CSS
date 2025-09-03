@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 18) Responsive Tasarım (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee; --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+
+  /* ==== Fluid tipografi (vw tabanlı, min/maks sınır) ==== */
+  html{ font-size: clamp(14px, 1.2vw + 10px, 18px); }
+
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+
+  /* Kullanıcının hareket tercihine saygı (küçük demo anim.) */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important }
+  }
+
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.85); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 220px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="range"], select{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px; width:100%;
+  }
+  .seg{ display:flex; flex-wrap:wrap; gap:8px }
+  .seg .pill{ display:inline-block; padding:4px 8px; border:1px solid #25324a; border-radius:999px; background:#0f172a; font-size:.8rem; color:#9fb0cc }
+
+  .stage{
+    margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:12px; background:
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      #0b1220;
+  }
+
+  /* ===== MEDIA QUERY DEMO: .cards ızgarası ===== */
+  .cards{
+    display:grid; gap:16px; grid-template-columns: repeat(3, 1fr);
+  }
+  .card{
+    background:#0f172a; border:1px solid #233047; border-radius:12px; padding:12px;
+    min-height:84px; display:flex; align-items:center; justify-content:center; font-weight:800; color:#0b1220;
+    background-image: linear-gradient(135deg, #22d3ee33, transparent);
+  }
+  /* <= 900px: 2 sütun */
+  @media (max-width: 900px){
+    .cards{ grid-template-columns: repeat(2, 1fr); }
+  }
+  /* <= 600px: 1 sütun + daha büyük boşluk */
+  @media (max-width: 600px){
+    .cards{ grid-template-columns: 1fr; gap:12px }
+  }
+  /* @supports örneği: grid destekleniyorsa kenar vurgusu */
+  @supports (display: grid){
+    .cards{ outline: 1px dashed #2b3e62; outline-offset: 6px }
+  }
+
+  /* ===== CONTAINER QUERY DEMO ===== */
+  /* Bileşen kendi genişliğine göre davranır; sayfa genişliğinden bağımsız */
+  .cq{
+    container-type: inline-size;          /* kritik */
+    container-name: cardlist;
+    border:1px solid #203356; border-radius:12px; padding:12px; background:#0b1220;
+    resize: horizontal; overflow:auto;    /* gerçek hayatta yok; demoda sürüklemeyle de daraltabilirsin */
+  }
+  .cq .rowline{ display:flex; gap:12px; align-items:center; margin-bottom:10px; color:#9fb0cc; font-size:.9rem }
+  .cqGrid{
+    display:grid; gap:12px; grid-template-columns: repeat(3, minmax(0,1fr));
+  }
+  .tile{
+    background:#111b33; border:1px solid #203356; border-radius:10px; padding:10px; color:#cfe1ff; min-height:64px; display:flex; align-items:center; justify-content:center; font-weight:700
+  }
+  /* Küçük konteyner: tek sütun */
+  @container cardlist (max-width: 520px){
+    .cqGrid{ grid-template-columns: 1fr; }
+    .tile{ background:#0f1a30 }
+  }
+  /* Orta: 2 sütun */
+  @container cardlist (min-width: 521px) and (max-width: 820px){
+    .cqGrid{ grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Geniş: 4 sütun + daha büyük padding */
+  @container cardlist (min-width: 821px){
+    .cqGrid{ grid-template-columns: repeat(4, 1fr); }
+    .tile{ padding:16px }
+  }
+
+  /* ===== ASPECT-RATIO DEMO ===== */
+  .ratioWrap{ border:1px solid #203356; border-radius:12px; padding:12px; background:#0b1220 }
+  .ratioBox{
+    aspect-ratio: 16 / 9;                 /* panelden değişecek */
+    width:100%; border-radius:10px; overflow:hidden; border:1px solid #1f2937;
+    background:#0b1220;
+    display:grid; place-items:center; color:#9fb0cc; position:relative;
+  }
+  .ratioBox img{ width:100%; height:100%; object-fit:cover; position:absolute; inset:0; opacity:.85 }
+  .ratioBox .label{ position:relative; z-index:1; background:#0b122088; padding:4px 8px; border-radius:8px; border:1px solid #203356 }
+
+  /* Küçük kozmetik */
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{ margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+</style>
+</head>
+<body>
+
+<!-- ===== 18. RESPONSIVE ===== -->
+<section id="responsive">
+  <h2>1️⃣8️⃣ Responsive Tasarım</h2>
+  <p class="muted">**Medya sorguları** (viewport’a göre), **container queries** (bileşenin kendi genişliğine göre), **@supports** (özellik desteği), **aspect-ratio** (sabit oran) — hepsi aynı sahnede.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li>Medya: <code>@media (max-width:600px)</code>, <code>(prefers-color-scheme:dark)</code>, <code>(prefers-reduced-motion)</code>…</li>
+        <li>Destek: <code>@supports (display:grid)</code> → özelliğe göre stil/fallback.</li>
+        <li>Container: <code>.comp{container-type:inline-size}</code> + <code>@container (min-width:700px)</code>.</li>
+        <li>Oran: <code>.box{aspect-ratio:16/9}</code>; görseller için <code>object-fit:cover</code>.</li>
+        <li>Akışkan ölçüler: <code>clamp(min, vw tabanlı, max)</code>.</li>
+      </ul>
+      <div class="tip">
+        <b>Kural:</b> Sayfa iskeleti için **@media**, bileşen/embeddable kartlar için **@container**.  
+        “içerik büyüdükçe kırıl” → container; “ekran daralınca kırıl” → media.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo">
+      <!-- 1) Media Query: viewport genişliği (bilgilendirici) -->
+      <div class="row">
+        <label>Viewport genişliği</label>
+        <div class="seg"><span class="pill" id="vw">—</span><span class="pill">Medya kırılımları: 900px → 2 sütun, 600px → 1 sütun</span></div>
+      </div>
+      <div class="stage">
+        <div class="cards">
+          <div class="card" style="background:#22d3ee;color:#0b1220">A</div>
+          <div class="card" style="background:#f59e0b;color:#0b1220">B</div>
+          <div class="card" style="background:#a78bfa;color:#0b1220">C</div>
+          <div class="card">D</div>
+          <div class="card">E</div>
+          <div class="card">F</div>
+        </div>
+      </div>
+
+      <!-- 2) Container Query: bileşen genişliği slider -->
+      <div class="row">
+        <label>Container genişliği (px) – @container</label>
+        <input id="cqs" type="range" min="280" max="1100" value="720" />
+      </div>
+      <div class="stage">
+        <div class="cq" id="cq" style="width:720px">
+          <div class="rowline">
+            <span>Container width: <b id="cw">720</b>px</span>
+            <span class="pill">≤520px → 1sütun</span>
+            <span class="pill">521–820px → 2sütun</span>
+            <span class="pill">≥821px → 4sütun</span>
+          </div>
+          <div class="cqGrid">
+            <div class="tile">1</div><div class="tile">2</div><div class="tile">3</div><div class="tile">4</div>
+            <div class="tile">5</div><div class="tile">6</div><div class="tile">7</div><div class="tile">8</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3) Aspect Ratio kutusu -->
+      <div class="row">
+        <label>Aspect Ratio</label>
+        <select id="ratioSel">
+          <option value="16 / 9" selected>16:9</option>
+          <option value="1 / 1">1:1 (kare)</option>
+          <option value="3 / 4">3:4 (portre)</option>
+          <option value="21 / 9">21:9 (sinema)</option>
+        </select>
+      </div>
+      <div class="stage ratioWrap">
+        <div class="ratioBox" id="rBox">
+          <img alt="örnek" src="https://images.unsplash.com/photo-1520975922327-2da7f3b2b2eb?q=80&w=1200&auto=format&fit=crop" />
+          <span class="label" id="rLabel">16:9</span>
+        </div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+
+      <div class="tip">
+        <b>Hızlı reçete:</b>  
+        - Sayfa: <code>@media (max-width: 768px) { .grid{grid-template-columns:1fr} }</code>  
+        - Bileşen: <code>.cardlist{container-type:inline-size}</code> + <code>@container (min-width:700px){ .card{display:flex} }</code>  
+        - Oran: <code>.video{aspect-ratio:16/9}</code> + <code>img,video{object-fit:cover}</code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const vw = $('#vw'), cqs = $('#cqs'), cq = $('#cq'), cw = $('#cw');
+  const rSel = $('#ratioSel'), rBox = $('#rBox'), rLabel = $('#rLabel');
+  const out = $('#cssOut');
+
+  function updateVW(){
+    vw.textContent = `${Math.round(window.innerWidth)} px`;
+  }
+  window.addEventListener('resize', updateVW);
+
+  cqs.addEventListener('input', e=>{
+    const w = e.target.value|0;
+    cq.style.width = w+'px';
+    cw.textContent = w;
+    render();
+  });
+
+  rSel.addEventListener('input', ()=>{
+    const v = rSel.value;
+    rBox.style.aspectRatio = v;
+    rLabel.textContent = v.replace(/\s*\/\s*/,' : ');
+    render();
+  });
+
+  function render(){
+    const styles = getComputedStyle(cq);
+    const ratio = getComputedStyle(rBox).aspectRatio;
+    out.textContent =
+`/* Media query örneği (sayfa viewport’una göre) */
+.cards{
+  display:grid; gap:16px; grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 900px){ .cards{ grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px){ .cards{ grid-template-columns: 1fr; gap:12px } }
+
+/* Container query örneği (bileşenin genişliğine göre) */
+.cq{ container-type: inline-size; container-name: cardlist; }
+@container cardlist (max-width: 520px){ .cqGrid{ grid-template-columns: 1fr } }
+@container cardlist (min-width: 521px) and (max-width: 820px){ .cqGrid{ grid-template-columns: repeat(2,1fr) } }
+@container cardlist (min-width: 821px){ .cqGrid{ grid-template-columns: repeat(4,1fr) } }
+
+/* Aspect ratio */
+.ratioBox{ aspect-ratio: ${ratio}; }`;
+  }
+
+  (function init(){
+    updateVW(); render();
+  })();
+</script>
+
+</body>
+</html>

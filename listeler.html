@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 6) Listeler (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  select,input[type="text"]{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px;
+  }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+  .preview{ margin-top:12px; padding:16px; border-radius:12px; border:1px dashed #2a3b5a; background:#0b1220; }
+  .preview ul{ margin:0; padding-left:2rem }
+  .preview ol{ margin-top:1rem; padding-left:2rem; counter-reset: custom; }
+  .preview ol li::before{
+    counter-increment: custom;
+    content: "Bölüm " counter(custom) ": ";
+    color: var(--accent); font-weight:600;
+  }
+  pre{
+    margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem
+  }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+</style>
+</head>
+<body>
+
+<!-- ===== 6. LİSTELER ===== -->
+<section id="listeler">
+  <h2>6️⃣ Listeler</h2>
+  <p class="muted">Listeler, varsayılan marker’lar ile gelir. Ancak <code>list-style-*</code> ve <code>::marker</code> ile tamamen özelleştirilebilir. <code>counter-reset/increment</code> ile kendi numaralandırmanı oluşturabilirsin.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>list-style-type</code>: <code>disc</code>, <code>circle</code>, <code>square</code>, <code>decimal</code>, <code>lower-roman</code>, <code>none</code>…</li>
+        <li><code>list-style-image</code>: Özel ikon (örn: <code>url(icon.png)</code>).</li>
+        <li><code>list-style-position</code>: <code>outside</code> (varsayılan), <code>inside</code>.</li>
+        <li><code>::marker</code>: Marker’ın rengini, boyutunu, içerik eklemeyi özelleştirir.</li>
+        <li><code>counter-reset</code> + <code>counter-increment</code>: Gelişmiş sayma (çok seviyeli outline gibi).</li>
+      </ul>
+      <div class="tip">
+        <b>Not:</b> Marker, gerçek <code>li</code> öğesinin bir parçasıdır. <code>::before</code> ile farkı: <code>::marker</code> yalnızca marker alanında çalışır.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo">
+      <div class="row">
+        <label>list-style-type</label>
+        <select id="lstype">
+          <option value="disc" selected>disc</option>
+          <option value="circle">circle</option>
+          <option value="square">square</option>
+          <option value="decimal">decimal</option>
+          <option value="lower-roman">lower-roman</option>
+          <option value="upper-alpha">upper-alpha</option>
+          <option value="none">none</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>list-style-position</label>
+        <div class="seg" id="lspos">
+          <button data-v="outside" class="active">outside</button>
+          <button data-v="inside">inside</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>::marker rengi</label>
+        <input id="markerColor" type="text" value="tomato" />
+      </div>
+
+      <div class="preview">
+        <ul id="demoList">
+          <li>Liste örneği</li>
+          <li>İkinci madde</li>
+          <li>Üçüncü madde</li>
+        </ul>
+        <ol>
+          <li>Numaralı liste</li>
+          <li>Sayma sistemi</li>
+        </ol>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+  const demoList = $('#demoList'), cssOut=$('#cssOut');
+
+  let pos='outside';
+  $('#lstype').addEventListener('input', e=>{
+    demoList.style.listStyleType = e.target.value;
+    render();
+  });
+  $$('#lspos button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#lspos button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    pos=b.dataset.v; demoList.style.listStylePosition=pos; render();
+  }));
+  $('#markerColor').addEventListener('input', e=>{
+    demoList.querySelectorAll('li').forEach(li=>{
+      li.style.setProperty('--marker-color', e.target.value);
+    });
+    render();
+  });
+
+  function render(){
+    const cs=getComputedStyle(demoList);
+    cssOut.textContent =
+`.ul{ 
+  list-style-type: ${cs.listStyleType}; 
+  list-style-position: ${cs.listStylePosition};
+}
+ul li::marker{ color: ${$('#markerColor').value}; }`;
+  }
+
+  // Başlangıç
+  (function init(){
+    demoList.style.listStyleType='disc';
+    demoList.style.listStylePosition='outside';
+    demoList.querySelectorAll('li').forEach(li=>{
+      li.style.setProperty('--marker-color','tomato');
+      li.style.color='inherit';
+      li.style.setProperty('list-style-position','outside');
+    });
+    demoList.querySelectorAll('li').forEach(li=>{
+      li.style.setProperty('color','inherit');
+    });
+    // marker rengi ::marker seçiciyle
+    const style=document.createElement('style');
+    style.textContent=`#demoList li::marker{ color: var(--marker-color, tomato); }`;
+    document.head.appendChild(style);
+    render();
+  })();
+</script>
+
+</body>
+</html>

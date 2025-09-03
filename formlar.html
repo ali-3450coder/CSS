@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 17) Form Stilleri (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af;
+    --accent:#22d3ee;            /* checkbox/radio/range accent-color */
+    --ring:#60a5fa;               /* focus halkası */
+    --radius:12px;                /* input köşe yarıçapı */
+    --pad:10px 12px;              /* input padding */
+    --border:#233047;             /* border rengi */
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.85); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 190px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="range"], input[type="color"], input[type="text"], select{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px; width:100%;
+  }
+  .seg{ display:flex; flex-wrap:wrap; gap:8px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--accent) }
+
+  /* === Form Temel Stili === */
+  .form{
+    display:grid; grid-template-columns: 1fr 1fr; gap:14px;
+    border:1px solid #203356; border-radius:14px; padding:16px; background:#0b1220;
+  }
+  @media (max-width:900px){ .form{ grid-template-columns:1fr } }
+
+  .field{ display:grid; gap:6px }
+  .field label{ font-size:.9rem; color:#b9c6dc }
+  .control{
+    padding: var(--pad);
+    border:1px solid var(--border);
+    border-radius: var(--radius);
+    background:#0f172a; color:#e5e7eb;
+    transition:border-color .2s, box-shadow .2s, background-color .2s;
+  }
+  .control::placeholder{ color:#7b8aa8 }
+  .control:focus{ outline:none; border-color:color-mix(in oklab, var(--ring) 55%, #0f172a); }
+  .control:focus-visible{
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent);
+  }
+  .control:disabled{ opacity:.6; cursor:not-allowed }
+  .control:user-invalid,
+  .control:invalid{
+    border-color:#f87171;
+    box-shadow: 0 0 0 3px rgba(248,113,113,.15);
+  }
+
+  /* === Floating Label === */
+  .float{ position:relative }
+  .float input.control{ padding-top:18px }
+  .float label.floating{
+    position:absolute; left:12px; top:10px; font-size:.85rem; color:#93a4c4;
+    background:linear-gradient(#0b1220 40%, transparent);
+    padding:0 4px; transition: all .18s ease;
+    pointer-events:none;
+  }
+  .float input.control:focus + .floating,
+  .float input.control:not(:placeholder-shown) + .floating{
+    top:-9px; left:10px; font-size:.75rem; color:var(--ring);
+  }
+
+  /* === Select (appearance) === */
+  .select{
+    appearance:none; background-image:
+      linear-gradient(45deg, transparent 50%, #9fb0cc 50%),
+      linear-gradient(135deg, #9fb0cc 50%, transparent 50%),
+      linear-gradient(#9fb0cc,#9fb0cc);
+    background-position:
+      calc(100% - 18px) center, calc(100% - 12px) center, calc(100% - 28px) center;
+    background-size: 6px 6px, 6px 6px, 1px 18px; background-repeat:no-repeat;
+    padding-right:34px;
+  }
+
+  /* === Checkbox & Radio === */
+  .tick, .radio{
+    appearance:none; width:18px; height:18px; border-radius:6px; margin-right:8px;
+    outline:none; cursor:pointer; border:1px solid var(--border); background:#0f172a; position:relative;
+  }
+  .radio{ border-radius:50% }
+  .tick:checked,
+  .radio:checked{
+    background:var(--accent); border-color:color-mix(in oklab, var(--accent) 70%, #0f172a);
+  }
+  .tick:checked::after{
+    content:""; position:absolute; inset:0; margin:auto; width:10px; height:10px; border-radius:3px; background:#0b1220;
+  }
+  .radio:checked::after{
+    content:""; position:absolute; inset:0; margin:auto; width:8px; height:8px; border-radius:50%; background:#0b1220;
+  }
+
+  /* === Native accent-color örneği === */
+  .native input[type="checkbox"], .native input[type="radio"]{
+    accent-color: var(--accent);
+  }
+
+  /* === Range === */
+  .range{ height:34px; padding:6px 10px; display:flex; align-items:center; gap:10px }
+  .range input[type="range"]{
+    width:100%; background:transparent; accent-color:var(--accent);
+  }
+  /* WebKit */
+  input[type="range"]::-webkit-slider-thumb{
+    appearance:none; width:18px; height:18px; border-radius:50%;
+    background:var(--accent); border:1px solid color-mix(in oklab, var(--accent) 70%, #0f172a);
+    box-shadow:0 2px 8px rgba(0,0,0,.35);
+  }
+  input[type="range"]::-webkit-slider-runnable-track{ height:4px; background:#203356; border-radius:999px }
+
+  /* Firefox */
+  input[type="range"]::-moz-range-thumb{
+    width:18px; height:18px; border-radius:50%; background:var(--accent); border:1px solid color-mix(in oklab, var(--accent) 70%, #0f172a)
+  }
+  input[type="range"]::-moz-range-track{ height:4px; background:#203356; border-radius:999px }
+
+  /* === File input === */
+  input[type="file"]{
+    color:#93a4c4;
+  }
+  input[type="file"]::file-selector-button{
+    margin-right:10px; padding:8px 10px; border-radius:10px; border:1px solid var(--border);
+    background:#0f172a; color:#e5e7eb; cursor:pointer;
+    transition:background .2s, transform .2s;
+  }
+  input[type="file"]::file-selector-button:hover{ background:#0c1426; transform:translateY(-1px) }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{
+    margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem
+  }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+</style>
+</head>
+<body>
+
+<!-- ===== 17. FORMLAR ===== -->
+<section id="formlar">
+  <h2>1️⃣7️⃣ Form Stilleri</h2>
+  <p class="muted">Tip seçicileri (<code>input[type=...]</code>, <code>textarea</code>, <code>select</code>), yer tutucu (<code>::placeholder</code>), durumlar (<code>:focus</code>, <code>:disabled</code>, <code>:checked</code>, <code>:invalid</code>), ana renk (<code>accent-color</code>) ve <code>appearance:none</code> ile tam kontrol.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li>Temel girişler: <code>[type="text|email|password|number|search"]</code>, <code>textarea</code>, <code>select</code>.</li>
+        <li>Durumlar: <code>:focus-visible</code> (sadece klavye), <code>:disabled</code>, <code>:checked</code>, <code>:invalid/:valid</code>.</li>
+        <li>Renk ve varsayılanlar: <code>accent-color</code> (native onay/radio/range), <code>appearance:none</code> (custom kontroller).</li>
+        <li>Erişilebilirlik: Etiketle (<code>&lt;label for&gt;</code>), hatayı <code>:invalid</code> ile işaretle; <code>placeholder</code> etiketi ikame etmesin.</li>
+      </ul>
+      <div class="tip">
+        <b>Hızlı reçete:</b> <code>.control{padding:10px 12px;border-radius:12px;background:#0f172a;border:1px solid #233047}</code>  
+        <code>.control:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent)}</code>  
+        Native parlaklık için: <code>.native input{accent-color:var(--accent)}</code>.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="demo">
+      <!-- Kontroller -->
+      <div class="row">
+        <label>accent-color</label>
+        <input id="accent" type="color" value="#22d3ee" />
+      </div>
+      <div class="row">
+        <label>focus ring</label>
+        <input id="ring" type="color" value="#60a5fa" />
+      </div>
+      <div class="row">
+        <label>radius (px)</label>
+        <input id="radius" type="range" min="4" max="24" value="12" />
+      </div>
+      <div class="row">
+        <label>padding</label>
+        <div class="seg" id="pad">
+          <button data-v="8px 10px" class="active">S</button>
+          <button data-v="10px 12px">M</button>
+          <button data-v="12px 14px">L</button>
+        </div>
+      </div>
+
+      <!-- Form örneği -->
+      <form class="form" id="form" novalidate>
+        <div class="field">
+          <label for="ad">Metin</label>
+          <input id="ad" class="control" type="text" placeholder="Ad Soyad">
+        </div>
+
+        <div class="field float">
+          <input id="mail" class="control" type="email" placeholder=" " required>
+          <label class="floating" for="mail">E-posta (zorunlu)</label>
+        </div>
+
+        <div class="field">
+          <label for="pass">Şifre</label>
+          <input id="pass" class="control" type="password" minlength="6" placeholder="En az 6 karakter" required>
+        </div>
+
+        <div class="field">
+          <label for="bio">Metin Alanı</label>
+          <textarea id="bio" class="control" rows="3" placeholder="Kısa biyografi..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="sehir">Select</label>
+          <select id="sehir" class="control select">
+            <option>İstanbul</option><option>İzmir</option><option>Ankara</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Dosya</label>
+          <input class="control" type="file" />
+        </div>
+
+        <div class="field native">
+          <label><input type="checkbox" checked> Bültene abone ol</label>
+          <label><input type="radio" name="r1" checked> Erkek</label>
+          <label><input type="radio" name="r1"> Kadın</label>
+        </div>
+
+        <div class="field">
+          <label>Özel Checkbox / Radio (appearance:none)</label>
+          <div class="seg">
+            <label style="display:flex;align-items:center"><input class="tick" type="checkbox" checked> Özel onay</label>
+            <label style="display:flex;align-items:center"><input class="radio" type="radio" name="r2" checked> Özel radio</label>
+            <label style="display:flex;align-items:center"><input class="radio" type="radio" name="r2"> Diğeri</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Range</label>
+          <div class="range">
+            <input type="range" min="0" max="100" value="40">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dis">Disabled örneği</label>
+          <input id="dis" class="control" type="text" value="değiştirilemez" disabled>
+        </div>
+      </form>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+  const out = $('#cssOut');
+
+  function bindSeg(id, cb){
+    $$('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
+      $$('#'+id+' button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); cb(b.dataset.v); render();
+    }));
+  }
+
+  // Kontroller
+  $('#accent').addEventListener('input', e=>{
+    document.documentElement.style.setProperty('--accent', e.target.value);
+    render();
+  });
+  $('#ring').addEventListener('input', e=>{
+    document.documentElement.style.setProperty('--ring', e.target.value);
+    render();
+  });
+  $('#radius').addEventListener('input', e=>{
+    document.documentElement.style.setProperty('--radius', e.target.value+'px');
+    render();
+  });
+  bindSeg('pad', v=>{
+    document.documentElement.style.setProperty('--pad', v);
+  });
+
+  function render(){
+    const styles = getComputedStyle(document.documentElement);
+    out.textContent =
+`:root{
+  --accent: ${styles.getPropertyValue('--accent').trim()};
+  --ring: ${styles.getPropertyValue('--ring').trim()};
+  --radius: ${styles.getPropertyValue('--radius').trim()};
+  --pad: ${styles.getPropertyValue('--pad').trim()};
+}
+/* Temel alan */
+.control{
+  padding: var(--pad);
+  border-radius: var(--radius);
+  border: 1px solid ${getComputedStyle(document.querySelector('.control')).borderColor};
+  background: #0f172a; color: #e5e7eb;
+}
+.control::placeholder{ color: #7b8aa8 }
+.control:focus-visible{ box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent) }
+
+/* Native accent-color örneği */
+.native input[type="checkbox"],
+.native input[type="radio"]{ accent-color: var(--accent) }
+
+/* Select oku (appearance) */
+.select{ appearance: none }
+
+/* Özel checkbox/radio */
+.tick,.radio{ appearance:none; border:1px solid var(--border) }
+.tick:checked,.radio:checked{ background: var(--accent) }`;
+  }
+
+  (function init(){ render(); })();
+</script>
+
+</body>
+</html>

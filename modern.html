@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 19) Modern CSS Özellikleri (Canlı Demo)</title>
+
+<!-- Katmanlı kaskad (@layer): base < components < utilities -->
+<style>
+  @layer reset, base, components, utilities;
+
+  @layer reset{
+    *,*::before,*::after{ box-sizing:border-box; }
+    body{ margin:0 }
+  }
+
+  @layer base{
+    :root{
+      /* Tema değişkenleri – panelden değişecek */
+      --bg:#0f172a; --card:#0b1220; --muted:#9ca3af; --accent:#22d3ee; --ring:#60a5fa;
+      --radius:12px;
+
+      /* Fluid tipografi – clamp(min, ideal, max) */
+      --fs-body: clamp(14px, 1.1vw + 9px, 18px);
+      --fs-h2: clamp(18px, 1.2vw + 16px, 26px);
+    }
+    html{ font-size: var(--fs-body) }
+    body{
+      font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+      color:#e5e7eb; line-height:1.6;
+    }
+    h2{ font-size:var(--fs-h2); margin:0 0 .5rem }
+    code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+  }
+
+  @layer components{
+    section{
+      width:min(1100px,94%); margin:48px auto; padding:28px;
+      background:color-mix(in oklab, var(--card) 92%, black);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+    .muted{ color:var(--muted); font-size:.95rem }
+    .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+    @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+    .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+    .row{ display:grid; grid-template-columns: 210px 1fr; gap:10px; align-items:center; margin:8px 0 }
+    .row label{ color:#cbd5e1; font-size:.95rem }
+    input,select{
+      background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px; width:100%;
+    }
+    .pill{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #233047; background:#0f172a; font-size:.8rem; color:#9fb0cc }
+    .stage{
+      margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:12px; background:
+        linear-gradient(90deg,#0d1324 1px,transparent 1px) 0 0/16px 16px,
+        linear-gradient(0deg,#0d1324 1px,transparent 1px) 0 0/16px 16px,
+        #0b1220;
+    }
+    .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+    pre{ margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem }
+    .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+  }
+
+  @layer utilities{
+    .rounded{ border-radius:var(--radius) }
+    .btn{ display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:10px; border:1px solid #233047; background:#0f172a; color:#e5e7eb; cursor:pointer }
+    .btn:hover{ background:color-mix(in oklab, var(--accent) 10%, #0f172a) }
+    .ring{ box-shadow:0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent) }
+  }
+
+  /* Subgrid mini örneği */
+  .subgridParent{
+    display:grid; grid-template-columns: 1fr 2fr 1fr; gap:10px; border:1px solid #203356; border-radius:12px; padding:10px; background:#0b1220
+  }
+  .subCard{ background:#0f172a; border:1px solid #1f2937; border-radius:10px; padding:10px }
+  .subInner{ display:grid; gap:8px; grid-template-columns: subgrid; grid-column:1 / -1 } /* destek varsa hizalanır */
+  .subItem{ background:#12203a; color:#9fb0cc; border-radius:8px; padding:6px 8px; font-size:.9rem }
+
+  /* Seçiciler modern: :is(), :where(), :has() */
+  .list{ display:grid; gap:8px }
+  .list :is(a,button){ color:#cfe1ff; text-decoration:underline; text-underline-offset:3px }
+  .list :where(a:hover,button:hover){ color:#93c5fd } /* where → özgüllük 0 */
+  .card:has(input:user-invalid){ border-color:#f87171 } /* ebeveyn, içerde invalid alan varsa vurgulanır */
+
+  /* :has() ile durum kombinasyonu: içinde .toggle:checked olan kart */
+  .card:has(.toggle:checked){ outline:2px solid color-mix(in oklab, var(--accent) 60%, #0f172a); outline-offset:4px }
+
+  /* clamp() + min()/max()/calc() demo alanı */
+  .fluidBox{
+    /* width, panelden hesaplanan clamp ile gelir */
+    height:120px; display:grid; place-items:center; font-weight:800; color:#0b1220;
+    background: color-mix(in srgb, var(--accent) 70%, #0b1220);
+    border:1px solid #203356; border-radius:12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 19. MODERN CSS ===== -->
+<section id="modern">
+  <h2>1️⃣9️⃣ Modern CSS Özellikleri</h2>
+  <p class="muted">Matematik (<code>calc/min/max/clamp</code>), CSS değişkenleri (<code>--var</code>), <code>@layer</code> ile katmanlı öncelik, güçlü seçiciler (<code>:is/:where/:has</code>), renk fonksiyonları (<code>color-mix()</code>, <code>oklab/oklch</code>), ve küçük bir <code>subgrid</code> dokunuşu.</p>
+
+  <div class="grid">
+    <!-- === SOL: ÖZET === -->
+    <div>
+      <ul>
+        <li><b>Değişkenler:</b> <code>:root{ --accent:#22d3ee }</code> → <code>background:var(--accent)</code></li>
+        <li><b>Matematik:</b> <code>width: clamp(220px, 30vw + 2rem, 640px)</code></li>
+        <li><b>Katmanlar:</b> <code>@layer reset, base, components, utilities</code> → geçersiz kılma sıraya bağlı</li>
+        <li><b>Seçiciler:</b> <code>:is()</code> (kısalt), <code>:where()</code> (özgüllük 0), <code>:has()</code> (ebeveyn durum)</li>
+        <li><b>Renkler:</b> <code>color-mix(in oklch, var(--accent) 60%, black)</code></li>
+      </ul>
+      <div class="tip">
+        <b>Altın kural:</b> Temayı <code>:root</code> değişkenlerine bağla; boyutları <code>clamp()</code> ile akışkan yap; karmaşık durumlarda <code>:has()</code> ile ebeveyni hedefle; katmanları <code>@layer</code> ile düzenle.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="panel">
+      <!-- Tema & Matematik -->
+      <div class="row">
+        <label>Temel renk (—accent)</label>
+        <input id="accent" type="color" value="#22d3ee" />
+      </div>
+      <div class="row">
+        <label>Fluid genişlik (clamp)</label>
+        <div>
+          <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:8px; margin-bottom:6px">
+            <input id="minw" type="number" value="220" min="120" max="600" />
+            <input id="ideal" type="number" value="30" min="5" max="60" />
+            <input id="maxw" type="number" value="640" min="240" max="1000" />
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; color:#9fb0cc; font-size:.85rem">
+            <span class="pill">min (px)</span>
+            <span class="pill">ideal (vw)</span>
+            <span class="pill">max (px)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div id="fluid" class="fluidBox">CLAMP WIDTH</div>
+      </div>
+
+      <!-- :has() Validasyon & Toggle -->
+      <div class="row" style="margin-top:8px">
+        <label>:has() – form validasyonu</label>
+        <div class="card rounded" id="card1" style="border:1px solid #233047; padding:12px; background:#0f172a">
+          <input id="mail" type="email" placeholder="E-posta" required
+                 style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid #233047; background:#0b1220; color:#e5e7eb">
+          <small class="muted">Geçersizse kart kenarı kırmızı olur (ebeveyn <code>:has(input:user-invalid)</code>).</small>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>:has() – durum geçişi</label>
+        <div class="card rounded" style="border:1px solid #233047; padding:12px; background:#0f172a; display:flex; align-items:center; gap:10px">
+          <input id="t1" class="toggle" type="checkbox">
+          <span>Toggle açıkken kart <code>:has(.toggle:checked)</code> ile outline alır.</span>
+        </div>
+      </div>
+
+      <!-- @layer – kaskad gözlemi -->
+      <div class="row">
+        <label>@layer sırası</label>
+        <div>
+          <span class="pill">reset → base → components → <b>utilities</b></span>
+          <div style="margin-top:6px" class="tip">Utilities en son katman; düşük özgüllükle bile (örn. <code>.ring</code>) component’i geçersiz kılar.</div>
+        </div>
+      </div>
+
+      <!-- Subgrid mini -->
+      <div class="row">
+        <label>Subgrid (sütun hizası)</label>
+        <div class="subgridParent">
+          <div class="subCard">
+            <div class="subInner">
+              <div class="subItem">a</div><div class="subItem">b</div><div class="subItem">c</div>
+            </div>
+            <small class="muted">Tarayıcı destekliyorsa iç kolonlar dış ızgara çizgilerine hizalanır.</small>
+          </div>
+          <div class="subCard"><div class="subItem">d</div></div>
+          <div class="subCard"><div class="subItem">e</div></div>
+        </div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $ = s=>document.querySelector(s);
+  const out = $('#cssOut');
+
+  // Tema rengi
+  $('#accent').addEventListener('input', e=>{
+    document.documentElement.style.setProperty('--accent', e.target.value);
+    render();
+  });
+
+  // clamp(min px, ideal vw, max px)
+  const minw=$('#minw'), ideal=$('#ideal'), maxw=$('#maxw'), fluid=$('#fluid');
+  [minw,ideal,maxw].forEach(inp=>inp.addEventListener('input', ()=>{
+    applyClamp(); render();
+  }));
+
+  function applyClamp(){
+    const min = Math.max(120, +minw.value||220);
+    const vw  = Math.max(1, +ideal.value||30);
+    const max = Math.max(min+20, +maxw.value||640);
+    const expr = `clamp(${min}px, ${vw}vw + 2rem, ${max}px)`; // 2rem: marjinal boşluk üzerinden bonus
+    fluid.style.width = expr;
+  }
+
+  // CSS çıktısı
+  function render(){
+    const styles = getComputedStyle(document.documentElement);
+    const acc = styles.getPropertyValue('--accent').trim();
+    const w = getComputedStyle(fluid).width;
+
+    out.textContent =
+`:root{
+  --accent: ${acc};
+  --fs-body: ${styles.getPropertyValue('--fs-body').trim()};
+  --fs-h2: ${styles.getPropertyValue('--fs-h2').trim()};
+}
+
+/* clamp() ile akışkan genişlik */
+.fluidBox{ width: ${fluid.style.width || 'clamp(220px, 30vw + 2rem, 640px)'} }
+
+/* color-mix + oklch/srgb örnekleri */
+.box{
+  background: color-mix(in oklch, var(--accent) 60%, black);
+  /* Alternatif: color-mix(in srgb, var(--accent) 70%, #0b1220) */
+}
+
+/* :is / :where / :has */
+.list :is(a,button){ color:#cfe1ff }
+.list :where(a:hover,button:hover){ color:#93c5fd }   /* özgüllük = 0 */
+.card:has(input:user-invalid){ border-color:#f87171 }
+
+/* @layer kurgusu (reset < base < components < utilities) */
+/* utilities katmanı en sonda olduğu için .ring, bileşen kenarlığını geçebilir. */`;
+
+  }
+
+  (function init(){
+    applyClamp(); render();
+    // :has() örneğinde invalid testini tetiklemek için blur’da kontrol
+    $('#mail').addEventListener('blur', ()=>{/* user-invalid otomatik işler */});
+    // küçük görsel vurgu örneği
+    fluid.classList.add('ring');
+  })();
+</script>
+
+</body>
+</html>

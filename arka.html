@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 5) Arka Planlar & Görseller (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee;
+    --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  /* === DEMO KARTI === */
+  .demo{
+    background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px;
+  }
+  .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="text"], input[type="number"], select{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px;
+  }
+  input[type="range"]{ width:100% }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+
+  .stage{
+    margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:16px; background:
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      #0b1220;
+  }
+  .bgbox{
+    height:220px; border-radius:12px; border:1px solid #25324a;
+    background-color:#091226;
+    display:flex; align-items:center; justify-content:center;
+    color:#9fb0cc; position:relative; overflow:hidden;
+  }
+  .bgbox::after{
+    content:"Arka plan kutusu"; position:absolute; bottom:8px; right:10px; font-size:.8rem; color:#7d8caa;
+  }
+
+  .mediawrap{
+    margin-top:14px; display:grid; grid-template-columns: 1fr 1fr; gap:12px;
+  }
+  @media (max-width:700px){ .mediawrap{ grid-template-columns:1fr } }
+  .mediabox{
+    border:1px solid #25324a; border-radius:12px; padding:8px; background:#0b1220;
+  }
+  .media{
+    border-radius:10px; width:100%; height:auto; display:block;
+    background:#091226;
+    object-fit: cover; object-position: 50% 50%;
+    aspect-ratio: 16/9;      /* kontrol edilebilir */
+  }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{
+    margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem
+  }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+</style>
+</head>
+<body>
+
+<!-- ===== 5. ARKA PLAN ===== -->
+<section id="arka">
+  <h2>5️⃣ Arka Planlar & Görseller</h2>
+  <p class="muted">Arka planlar katmanlıdır: <code>background-image</code> bir dizi “resim”dir (gradient dâhil). Her katmanın <code>size</code>, <code>position</code>, <code>repeat</code>, <code>attachment</code> değerleri ayrı ayrı tanımlanabilir. Görseller için <code>object-fit</code>/<code>object-position</code> ile kutuya sığdır.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>background-image</code>: URL, <code>linear-gradient()</code>, <code>radial-gradient()</code>. Birden çok katman <b>virgülle</b> ayrılır.</li>
+        <li><code>background-size</code>: <code>cover</code>, <code>contain</code>, <code>auto</code>, <code>100% 50%</code> (genişlik/yükseklik).</li>
+        <li><code>background-position</code>: <code>center</code>, <code>top right</code>, <code>30% 70%</code>.</li>
+        <li><code>background-repeat</code>: <code>no-repeat</code>, <code>repeat</code>, <code>space</code>, <code>round</code>.</li>
+        <li><code>background-attachment</code>: <code>scroll</code> (varsayılan), <code>fixed</code> (parallax hissi), <code>local</code>.</li>
+        <li>Şekil kırpma: <code>clip-path</code> → <code>circle()</code>, <code>ellipse()</code>, <code>inset()</code>, <code>polygon()</code>.</li>
+        <li>Medya: <code>object-fit</code> (<code>cover</code>, <code>contain</code>, <code>fill</code>, <code>none</code>, <code>scale-down</code>), <code>object-position</code>.</li>
+        <li>Not: Arka plan, <b>arka plan resmi</b> gibidir; içerik akışını etkilemez. <code>object-fit</code> ise <b>elementin içeriğini</b> (img/video) kutuya sığdırır.</li>
+      </ul>
+
+      <div class="tip">
+        <b>Çok katmanlı desen</b> hilesi: Üstte yarı saydam gradient, altta görsel.  
+        <code>background-image: linear-gradient(#0007, #0002), url(...)</code>
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="demo">
+      <!-- Arka plan katmanları -->
+      <div class="row">
+        <label>Görsel URL</label>
+        <input id="imgUrl" type="text" placeholder="https://images.unsplash.com/photo-..." value="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1200&auto=format&fit=crop" />
+      </div>
+      <div class="row">
+        <label>Üst katman</label>
+        <div class="seg" id="overlay">
+          <button data-v="none" class="active">none</button>
+          <button data-v="linear-gradient(135deg, #00000088, #00000022)">koyu degrade</button>
+          <button data-v="linear-gradient(135deg, #22d3ee33, #a78bfa33)">renkli film</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>background-size</label>
+        <div class="seg" id="bgsize">
+          <button data-v="cover" class="active">cover</button>
+          <button data-v="contain">contain</button>
+          <button data-v="auto">auto</button>
+          <button data-v="100% 100%">100% 100%</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>background-position</label>
+        <div class="seg" id="bgpos">
+          <button data-v="center" class="active">center</button>
+          <button data-v="top left">top left</button>
+          <button data-v="top right">top right</button>
+          <button data-v="bottom center">bottom center</button>
+          <button data-v="30% 70%">30% 70%</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>repeat / attachment</label>
+        <div class="seg" id="bgrepeat">
+          <button data-v="no-repeat" class="active">no-repeat</button>
+          <button data-v="repeat">repeat</button>
+          <button data-v="space">space</button>
+          <button data-v="round">round</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>attachment</label>
+        <div class="seg" id="bgattach">
+          <button data-v="scroll" class="active">scroll</button>
+          <button data-v="fixed">fixed</button>
+          <button data-v="local">local</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>clip-path</label>
+        <div class="seg" id="clip">
+          <button data-v="none" class="active">none</button>
+          <button data-v="circle(40% at 60% 50%)">circle</button>
+          <button data-v="ellipse(55% 45% at 50% 50%)">ellipse</button>
+          <button data-v="inset(8% round 20px)">inset</button>
+          <button data-v="polygon(12% 10%, 88% 15%, 78% 90%, 18% 80%)">polygon</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div id="bgbox" class="bgbox">background-image + gradient katman</div>
+      </div>
+
+      <!-- Medya kutusu (object-fit / position) -->
+      <div class="mediawrap">
+        <div class="mediabox">
+          <div class="row">
+            <label>object-fit</label>
+            <div class="seg" id="ofit">
+              <button data-v="cover" class="active">cover</button>
+              <button data-v="contain">contain</button>
+              <button data-v="fill">fill</button>
+              <button data-v="none">none</button>
+              <button data-v="scale-down">scale-down</button>
+            </div>
+          </div>
+          <div class="row">
+            <label>object-position</label>
+            <div class="seg" id="opos">
+              <button data-v="50% 50%" class="active">center</button>
+              <button data-v="0% 0%">top-left</button>
+              <button data-v="100% 0%">top-right</button>
+              <button data-v="50% 100%">bottom-center</button>
+              <button data-v="30% 70%">30% 70%</button>
+            </div>
+          </div>
+          <div class="row">
+            <label>aspect-ratio</label>
+            <div class="seg" id="ratio">
+              <button data-v="16/9" class="active">16/9</button>
+              <button data-v="4/3">4/3</button>
+              <button data-v="1/1">1/1</button>
+              <button data-v="9/16">9/16</button>
+            </div>
+          </div>
+          <img id="media" class="media" alt="örnek görsel"
+               src="https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+
+        <div class="mediabox">
+          <div class="tip">
+            <b>Fark:</b> <code>background-*</code> kutuyu boyar; içerik değişmez.  
+            <code>object-fit</code> gerçek içeriği (img/video) kutuya uydurur.  
+            Video için de aynı: <code>&lt;video class="media" style="object-fit:cover"&gt;</code>.
+          </div>
+          <span class="badge">üretilen css</span>
+          <pre id="cssOut"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+  const bg  = $('#bgbox');
+  const out = $('#cssOut');
+
+  // Arka plan kontrolleri
+  const imgUrl = $('#imgUrl');
+  let overlay = 'none', size='cover', pos='center', rep='no-repeat', att='scroll', clip='none';
+
+  function applyBackground(){
+    // Katman: (overlay varsa) overlay, sonra url(...)
+    const layers = [];
+    if(overlay !== 'none') layers.push(overlay);
+    const url = imgUrl.value.trim() ? `url("${imgUrl.value.trim()}")` : 'none';
+    if(url !== 'none') layers.push(url);
+
+    bg.style.backgroundImage = layers.join(', ');
+    bg.style.backgroundSize = size + (layers.length>1 ? ', ' + size : '');
+    bg.style.backgroundPosition = pos + (layers.length>1 ? ', ' + pos : '');
+    bg.style.backgroundRepeat = rep + (layers.length>1 ? ', ' + rep : '');
+    bg.style.backgroundAttachment = att; // attachment çok katmanda virgül isteyebilir; basit tutuyoruz
+    bg.style.clipPath = clip;
+
+    renderCSS();
+  }
+
+  function renderCSS(){
+    const cs = getComputedStyle(bg);
+    const lines = [
+`.bg{`,
+`  background-image: ${cs.backgroundImage};`,
+`  background-size: ${cs.backgroundSize};`,
+`  background-position: ${cs.backgroundPosition};`,
+`  background-repeat: ${cs.backgroundRepeat};`,
+`  background-attachment: ${cs.backgroundAttachment};`,
+`  clip-path: ${cs.clipPath || 'none'};`,
+`}`,
+`.media{`,
+`  object-fit: ${getComputedStyle($('#media')).objectFit};`,
+`  object-position: ${getComputedStyle($('#media')).objectPosition};`,
+`  aspect-ratio: ${$('#media').style.aspectRatio || 'auto'};`,
+`}`
+    ];
+    out.textContent = lines.join('\n');
+  }
+
+  // Bağla – arka plan
+  $$('#overlay button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#overlay button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); overlay = b.dataset.v; applyBackground();
+  }));
+  $$('#bgsize button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#bgsize button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); size = b.dataset.v; applyBackground();
+  }));
+  $$('#bgpos button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#bgpos button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); pos = b.dataset.v; applyBackground();
+  }));
+  $$('#bgrepeat button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#bgrepeat button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); rep = b.dataset.v; applyBackground();
+  }));
+  $$('#bgattach button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#bgattach button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); att = b.dataset.v; applyBackground();
+  }));
+  $$('#clip button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#clip button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); clip = b.dataset.v; applyBackground();
+  }));
+  imgUrl.addEventListener('change', applyBackground);
+  imgUrl.addEventListener('blur', applyBackground);
+
+  // Medya (object-fit / position / aspect-ratio)
+  const media = $('#media');
+  $$('#ofit button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#ofit button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); media.style.objectFit = b.dataset.v; renderCSS();
+  }));
+  $$('#opos button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#opos button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); media.style.objectPosition = b.dataset.v; renderCSS();
+  }));
+  $$('#ratio button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#ratio button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); media.style.aspectRatio = b.dataset.v; renderCSS();
+  }));
+
+  // Başlat
+  (function init(){
+    applyBackground();
+    renderCSS();
+  })();
+</script>
+
+</body>
+</html>

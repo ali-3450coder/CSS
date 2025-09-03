@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 12) Overflow & Scroll (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee; --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  html{ scroll-behavior:auto } /* panelden değişecek */
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 200px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="text"], input[type="number"], input[type="range"], select{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px; width:100%;
+  }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+
+  .stage{
+    margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:12px; background:
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      #0b1220;
+  }
+
+  /* === Dikey kutu === */
+  .vwrap{
+    border:1px solid #25324a; border-radius:12px; padding:12px; background:#0b1220;
+  }
+  .vbox{
+    height:220px; overflow:auto;  /* panelden değişecek */
+    padding:12px; border-radius:10px; border:1px solid #1f2937; background:#0b1220;
+    scroll-snap-type: none;        /* panelden değişecek */
+    scroll-padding: 0px;           /* panelden değişecek */
+  }
+  .vbox p, .vbox .snap{
+    margin:0 0 18px;
+  }
+  .snap{ scroll-snap-align: start; border:1px solid #203457; border-radius:8px; padding:8px; background:#0f172a }
+  .snap.end{ scroll-snap-align: end }
+  .snap.center{ scroll-snap-align: center }
+
+  /* === Yatay galeri === */
+  .hwrap{
+    margin-top:14px; border:1px solid #25324a; border-radius:12px; padding:12px; background:#0b1220;
+  }
+  .hbox{
+    display:flex; gap:12px; overflow:auto; padding:10px; border:1px solid #1f2937; border-radius:10px;
+    scroll-snap-type: none;                /* panelden değişecek */
+    scroll-padding: 0px;                   /* panelden değişecek */
+  }
+  .card{
+    flex:0 0 220px; height:140px; border-radius:12px; color:#0b1220; font-weight:800;
+    display:flex; align-items:center; justify-content:center;
+    scroll-snap-align: start;              /* panelden değişecek (align-self gibi öğe bazında) */
+  }
+  .c1{ background:#22d3ee } .c2{ background:#f59e0b } .c3{ background:#a78bfa }
+  .c4{ background:#34d399 } .c5{ background:#fb7185 } .c6{ background:#60a5fa }
+
+  /* Hafif scrollbar boyaması (WebKit) */
+  .vbox::-webkit-scrollbar,.hbox::-webkit-scrollbar{ height:10px; width:10px }
+  .vbox::-webkit-scrollbar-thumb,.hbox::-webkit-scrollbar-thumb{ background:#1f2b45; border-radius:99px }
+  .vbox::-webkit-scrollbar-track,.hbox::-webkit-scrollbar-track{ background:#0b1220 }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{ margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+
+  .anchors{ display:flex; gap:10px; flex-wrap:wrap; margin:8px 0 0 }
+  .anchors a{ color:#93c5fd; text-decoration:underline; text-underline-offset:3px }
+</style>
+</head>
+<body>
+
+<!-- ===== 12. OVERFLOW/SCROLL ===== -->
+<section id="overflow">
+  <h2>1️⃣2️⃣ Overflow & Scroll</h2>
+  <p class="muted">Taşma ve kaydırma kontrolü: <code>overflow</code>/<code>overflow-x|y</code>, davranış için <code>scroll-behavior</code>, “bölümlere yapışma” için <code>scroll-snap-type</code>/<code>scroll-snap-align</code>. Aşağıdaki dikey/yatay sahnelerde dene.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>overflow</code>: <code>visible</code> (varsayılan), <code>hidden</code>, <code>auto</code>, <code>scroll</code>, <code>clip</code>.</li>
+        <li><code>scroll-behavior</code>: <code>auto</code> / <code>smooth</code> (yalnız <i>programatik/anchor</i> scroll’da etkili).</li>
+        <li><b>Scroll Snap</b>:
+          <ul>
+            <li>Konteyner: <code>scroll-snap-type: x|y mandatory|proximity</code></li>
+            <li>Öğe: <code>scroll-snap-align: start|center|end</code></li>
+            <li>Yastık: <code>scroll-padding</code> (konteyner) / <code>scroll-margin</code> (öğe)</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="tip">
+        <b>Kural:</b> Yalnız gerektiğinde scrollbar → <code>overflow:auto</code>.  
+        Snap’te “ilk hizaya oturma” için <code>mandatory</code>, daha “yumuşak” his için <code>proximity</code>.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="demo">
+      <!-- Genel ayarlar -->
+      <div class="row">
+        <label>Sayfa kaydırma</label>
+        <div class="seg" id="pageScroll">
+          <button data-v="auto" class="active">scroll-behavior:auto</button>
+          <button data-v="smooth">scroll-behavior:smooth</button>
+        </div>
+      </div>
+
+      <!-- Dikey Kutu Kontrolleri -->
+      <div class="row">
+        <label>Dikey overflow</label>
+        <div class="seg" id="vOverflow">
+          <button data-v="auto" class="active">auto</button>
+          <button data-v="hidden">hidden</button>
+          <button data-v="scroll">scroll</button>
+          <button data-v="clip">clip</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Vertical snap type</label>
+        <div class="seg" id="vSnap">
+          <button data-v="none" class="active">none</button>
+          <button data-v="y proximity">y proximity</button>
+          <button data-v="y mandatory">y mandatory</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>scroll-padding (px)</label>
+        <input id="vsp" type="range" min="0" max="80" value="0" />
+      </div>
+
+      <!-- Yatay Galeri Kontrolleri -->
+      <div class="row">
+        <label>Yatay overflow</label>
+        <div class="seg" id="hOverflow">
+          <button data-v="auto" class="active">auto</button>
+          <button data-v="hidden">hidden</button>
+          <button data-v="scroll">scroll</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Horizontal snap type</label>
+        <div class="seg" id="hSnap">
+          <button data-v="none" class="active">none</button>
+          <button data-v="x proximity">x proximity</button>
+          <button data-v="x mandatory">x mandatory</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>scroll-padding (px)</label>
+        <input id="hsp" type="range" min="0" max="80" value="0" />
+      </div>
+
+      <!-- Sahne: Dikey -->
+      <div class="stage">
+        <div class="vwrap">
+          <div id="vbox" class="vbox">
+            <p id="s1" class="snap center"><b>Blok #1:</b> <code>scroll-snap-align: center</code></p>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin nec dui id nibh fermentum sodales. Integer vitae tellus nisi.</p>
+            <p class="snap"><b>Blok #2:</b> <code>scroll-snap-align: start</code></p>
+            <p>Aliquam lacinia, velit eu pulvinar mattis, nunc diam tristique lectus, ut feugiat lacus massa ut lacus. Sed at gravida arcu.</p>
+            <p class="snap end"><b>Blok #3:</b> <code>scroll-snap-align: end</code></p>
+            <p>Nam congue, justo vitae luctus imperdiet, risus risus gravida odio, at efficitur eros erat tempor odio.</p>
+            <p class="snap"><b>Blok #4:</b> Snap + <code>scroll-margin</code> örneği.</p>
+            <p>Curabitur euismod elit sit amet sapien consequat, id scelerisque mi imperdiet. Cras aliquet, enim nec facilisis posuere…</p>
+          </div>
+          <div class="anchors">
+            Hedefe atla:
+            <a href="#s1">#1</a>
+            <a href="#s2" id="mk2">#2 (programatik)</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sahne: Yatay -->
+      <div class="hwrap stage">
+        <div id="hbox" class="hbox">
+          <div class="card c1" id="c1">1</div>
+          <div class="card c2" id="c2">2</div>
+          <div class="card c3" id="c3">3</div>
+          <div class="card c4" id="c4">4</div>
+          <div class="card c5" id="c5">5</div>
+          <div class="card c6" id="c6">6</div>
+        </div>
+        <div class="anchors">
+          Kaydır:
+          <a href="#c1">1</a> <a href="#c3">3</a> <a href="#c5">5</a>
+        </div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+
+      <div class="tip">
+        <b>Hızlı reçete:</b> Yatay kart kaydırma → <code>.row{display:flex;gap:16px;overflow:auto;scroll-snap-type:x mandatory}</code>,  
+        <code>.card{flex:0 0 240px;scroll-snap-align:start;scroll-margin:16px}</code>.  
+        Sayfada yumuşak kaydırma istersen: <code>html{scroll-behavior:smooth}</code>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+
+  const vbox=$('#vbox'), hbox=$('#hbox'), out=$('#cssOut');
+
+  // yardımcı
+  function bindSeg(id, cb){
+    $$('#'+id+' button').forEach(b=>b.addEventListener('click', ()=>{
+      $$('#'+id+' button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); cb(b.dataset.v); render();
+    }));
+  }
+
+  // Sayfa kaydırma davranışı
+  bindSeg('pageScroll', v=>{ document.documentElement.style.scrollBehavior = v; });
+
+  // Dikey kutu: overflow + snap + padding
+  bindSeg('vOverflow', v=>{ vbox.style.overflowY = v; });
+  bindSeg('vSnap', v=>{
+    if(v==='none'){ vbox.style.scrollSnapType='none'; }
+    else{ vbox.style.scrollSnapType = v; }
+  });
+  $('#vsp').addEventListener('input', e=>{ vbox.style.scrollPadding = e.target.value+'px'; render(); });
+
+  // Yatay kutu: overflow + snap + padding
+  bindSeg('hOverflow', v=>{ hbox.style.overflowX = v; });
+  bindSeg('hSnap', v=>{
+    if(v==='none'){ hbox.style.scrollSnapType='none'; }
+    else{ hbox.style.scrollSnapType = v; }
+  });
+  $('#hsp').addEventListener('input', e=>{ hbox.style.scrollPadding = e.target.value+'px'; render(); });
+
+  // Örnek: öğe bazında scroll-margin göster
+  // Blok #4'ün marginini artırıp hizayı öteleyelim
+  const lastSnap = vbox.querySelectorAll('.snap')[3];
+  lastSnap.style.scrollMargin = '24px';
+
+  // Programatik kaydırma örneği (#2'ye git)
+  $('#mk2').addEventListener('click', (ev)=>{
+    ev.preventDefault();
+    // smooth sadece davranış 'smooth' ise etkili
+    vbox.children[2].scrollIntoView({ block:'start' });
+  });
+
+  function render(){
+    const csV = getComputedStyle(vbox), csH=getComputedStyle(hbox);
+    out.textContent =
+`/* Sayfa */
+html{ scroll-behavior: ${getComputedStyle(document.documentElement).scrollBehavior}; }
+
+/* Dikey kutu */
+.vbox{
+  overflow-y: ${csV.overflowY};
+  scroll-snap-type: ${csV.scrollSnapType};
+  scroll-padding: ${csV.scrollPadding};
+}
+/* Öğe: dikey */
+.vbox .snap{ scroll-snap-align: start; }
+.vbox .snap.end{ scroll-snap-align: end; }
+.vbox .snap.center{ scroll-snap-align: center; }
+.vbox .snap:last-of-type{ scroll-margin: ${lastSnap.style.scrollMargin || '0'}; }
+
+/* Yatay galeri */
+.hbox{
+  display: flex;
+  overflow-x: ${csH.overflowX};
+  gap: 12px;
+  scroll-snap-type: ${csH.scrollSnapType};
+  scroll-padding: ${csH.scrollPadding};
+}
+.hbox .card{
+  flex: 0 0 220px;
+  scroll-snap-align: start;
+}`;
+  }
+
+  (function init(){ render(); })();
+</script>
+
+</body>
+</html>

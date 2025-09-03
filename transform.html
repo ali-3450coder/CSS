@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 14) Transformasyonlar (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --muted:#9ca3af; --ring:#f59e0b; --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: linear-gradient(135deg,#1f2937,#0f172a);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.85); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; margin-bottom:12px }
+  .sample{
+    width:160px; height:160px; background:#22d3ee; color:#0f172a;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:1.1rem; border-radius:12px;
+    transition:transform .25s;
+    margin:auto;
+  }
+
+  .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="range"],input[type="text"]{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:6px 10px; width:100%;
+  }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{ margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem }
+
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+  .stage{ margin-top:12px; border:1px dashed #334155; border-radius:12px; padding:20px; background:#0b1220; perspective:800px }
+</style>
+</head>
+<body>
+
+<!-- ===== 14. TRANSFORM ===== -->
+<section id="transform">
+  <h2>1️⃣4️⃣ Transformasyonlar</h2>
+  <p class="muted">2D dönüşümler (<code>scale</code>, <code>rotate</code>, <code>translate</code>, <code>skew</code>) ve 3D (<code>rotateX/rotateY</code>, <code>perspective</code>) efektleri. <code>transform-origin</code> döndürme merkezini belirler.</p>
+
+  <div class="grid">
+    <!-- === SOL: ÖZET === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>transform: scale(1.2) rotate(15deg) translateX(20px)</code> → zincirlenebilir.</li>
+        <li><code>transform-origin</code>: dönüşümün merkez noktası.</li>
+        <li><b>3D</b>: <code>perspective</code> (ebeveynde), <code>rotateX/rotateY/rotateZ</code>, <code>transform-style: preserve-3d</code>.</li>
+        <li><code>will-change: transform</code> → tarayıcıya optimizasyon ipucu.</li>
+      </ul>
+      <div class="tip">
+        <b>Kural:</b> Sadelik için tek eksen dönüşüm kullan; zincirlenmiş transformlarda sıralama önemlidir → önce <code>translate</code>, sonra <code>rotate</code>.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo">
+      <div class="row"><label>scale</label><input id="scale" type="range" min="0.2" max="2" step="0.1" value="1"></div>
+      <div class="row"><label>rotate (deg)</label><input id="rotate" type="range" min="-180" max="180" value="0"></div>
+      <div class="row"><label>translateX (px)</label><input id="tx" type="range" min="-200" max="200" value="0"></div>
+      <div class="row"><label>translateY (px)</label><input id="ty" type="range" min="-200" max="200" value="0"></div>
+      <div class="row"><label>skewX (deg)</label><input id="skx" type="range" min="-45" max="45" value="0"></div>
+      <div class="row"><label>skewY (deg)</label><input id="sky" type="range" min="-45" max="45" value="0"></div>
+      <div class="row"><label>rotateX (3D)</label><input id="rx" type="range" min="-180" max="180" value="0"></div>
+      <div class="row"><label>rotateY (3D)</label><input id="ry" type="range" min="-180" max="180" value="0"></div>
+      <div class="row"><label>transform-origin</label><input id="origin" type="text" value="center center"></div>
+
+      <div class="stage">
+        <div id="sample" class="sample">BOX</div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  const sample = document.getElementById('sample');
+  const out = document.getElementById('cssOut');
+
+  const controls = ['scale','rotate','tx','ty','skx','sky','rx','ry','origin']
+    .map(id=>document.getElementById(id));
+
+  function apply(){
+    const [s,r,tx,ty,skx,sky,rx,ry,origin] = controls.map(i=>i.value);
+    sample.style.transform =
+      `scale(${s}) rotate(${r}deg) translate(${tx}px,${ty}px) skew(${skx}deg,${sky}deg) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    sample.style.transformOrigin = origin;
+    render();
+  }
+  controls.forEach(inp=>inp.addEventListener('input', apply));
+
+  function render(){
+    out.textContent =
+`.sample{
+  transform: ${sample.style.transform || 'none'};
+  transform-origin: ${sample.style.transformOrigin};
+  transition: transform .25s;
+}`;
+  }
+
+  (function init(){ apply(); })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 20) Tema & Dark Mode</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#0f172a; --card:#f3f4f6;
+    --accent:#2563eb; --muted:#6b7280;
+  }
+  /* Sistem karanlık modu */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f172a; --fg:#f3f4f6; --card:#111827;
+      --accent:#22d3ee; --muted:#9ca3af;
+    }
+  }
+  /* Manuel override: [data-theme="dark"] veya light */
+  :root[data-theme="dark"]{
+    --bg:#0f172a; --fg:#f3f4f6; --card:#111827;
+    --accent:#22d3ee; --muted:#9ca3af;
+  }
+  :root[data-theme="light"]{
+    --bg:#ffffff; --fg:#0f172a; --card:#f3f4f6;
+    --accent:#2563eb; --muted:#6b7280;
+  }
+
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--fg); line-height:1.6;
+    transition: background .3s, color .3s;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:var(--card); border-radius:18px; box-shadow:0 6px 20px rgba(0,0,0,.25);
+    transition: background .3s;
+  }
+  h2{margin:0 0 .5rem}
+  .muted{color:var(--muted)}
+  .demo{padding:16px; border-radius:12px; background:var(--accent); color:var(--bg); font-weight:600; text-align:center}
+  .seg{display:flex; gap:8px; margin-bottom:16px}
+  .seg button{
+    padding:8px 12px; border:1px solid var(--muted); background:transparent; border-radius:8px; cursor:pointer;
+    color:var(--fg); font-weight:500;
+  }
+  .seg button.active{ background:var(--accent); color:var(--bg); border-color:var(--accent) }
+</style>
+</head>
+<body>
+
+<!-- ===== 20. DARK MODE ===== -->
+<section id="darkmode">
+  <h2>2️⃣0️⃣ Tema & Dark Mode</h2>
+  <p class="muted">Sistem tercihine göre (<code>@media (prefers-color-scheme)</code>) otomatik uyum.  
+  Kullanıcı override ederse <code>:root[data-theme]</code> ile geçersiz kıl.</p>
+
+  <div class="seg">
+    <button data-theme="light">☀️ Light</button>
+    <button data-theme="dark">🌙 Dark</button>
+    <button data-theme="auto" class="active">🖥️ Auto</button>
+  </div>
+
+  <div class="demo shadow">Tema örneği – accent ile vurgu rengi</div>
+</section>
+
+<script>
+  const btns=document.querySelectorAll('[data-theme]');
+  function setTheme(t){
+    btns.forEach(b=>b.classList.remove('active'));
+    document.querySelector(`[data-theme="${t}"]`).classList.add('active');
+    if(t==='auto'){
+      document.documentElement.removeAttribute('data-theme');
+    }else{
+      document.documentElement.setAttribute('data-theme',t);
+    }
+    localStorage.setItem('theme',t);
+  }
+  btns.forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.theme)));
+  // load
+  const saved=localStorage.getItem('theme')||'auto';
+  setTheme(saved);
+</script>
+
+</body>
+</html>

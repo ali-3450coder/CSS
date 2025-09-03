@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 11) Multi-Column (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --muted:#9ca3af; --ring:#f59e0b; --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="number"], input[type="range"], input[type="text"], select{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px; width:100%;
+  }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+
+  .stage{
+    margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:12px; background:
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      #0b1220;
+  }
+  .columns{
+    /* Çok sütun ayarları JS ile güncellenecek */
+    column-count: 3;
+    column-gap: 24px;
+    column-rule: 1px solid #2c3d61;
+    column-fill: balance;   /* auto: sayfa sonuna kadar doldur; balance: yükleri dengeler */
+    height:340px;           /* dolgu farkını görmek için sınırlı yükseklik */
+    overflow:auto;
+    border:1px solid #25324a; border-radius:12px; padding:12px; background:#0b1220;
+  }
+  .span-all{ column-span: all; font-weight:700; color:#93c5fd; margin:8px 0 4px }
+  .card{
+    break-inside: avoid; /* sütun ortasında bölünmesini engelle */
+    background:#0f172a; border:1px solid #223351; border-radius:10px; padding:10px; margin:0 0 10px;
+  }
+  .illus{
+    width:100%; border-radius:8px; display:block; margin:8px 0;
+  }
+  .kbd{ font-family:ui-monospace,Menlo,Consolas,monospace; background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{ margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+</style>
+</head>
+<body>
+
+<!-- ===== 11. MULTI-COLUMN ===== -->
+<section id="multicolumn">
+  <h2>1️⃣1️⃣ Multi-Column Layout</h2>
+  <p class="muted">Multi-column; metni gazete gibi akıtır. <code>column-count</code>/<code>column-width</code> ile sütunlar, <code>column-gap</code>/<code>column-rule</code> ile aralık/çizgi belirlenir. <code>column-span: all</code> bir öğeyi tüm sütunlara yayar.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>column-count</code> – kesin sütun sayısı. <code>column-width</code> – hedef genişlik; tarayıcı uygun sayıyı hesaplar.</li>
+        <li><code>column-gap</code> – sütunlar arası boşluk. <code>column-rule</code> – araya çizgi (genişlik/tarz/renk).</li>
+        <li><code>column-fill</code>: <code>auto</code> (konteyner sonuna kadar), <code>balance</code> (yükü dengeler).</li>
+        <li><code>break-inside: avoid</code> – kart/başlık gibi blokların sütun ortasında bölünmesini önle.</li>
+        <li>Yay: <code>column-span: all</code> (başlık/ görselin tüm sütunlara taşması).</li>
+      </ul>
+      <div class="tip">
+        <b>Kural:</b> Uzun makalelerde Multi-Column; kart ızgaralarında <span class="kbd">flex/grid</span>. Sütun içinde **yatay scrollbar yok**; geniş medyayı <span class="kbd">column-span:all</span> yap.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="demo">
+      <!-- Kontroller -->
+      <div class="row">
+        <label>Mod</label>
+        <div class="seg" id="mode">
+          <button data-v="count" class="active">column-count</button>
+          <button data-v="width">column-width</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>count / width</label>
+        <div class="seg" style="gap:8px;flex-wrap:wrap">
+          <input id="count" type="number" min="1" max="8" value="3" />
+          <input id="cwidth" type="text" value="280px" />
+        </div>
+      </div>
+      <div class="row">
+        <label>gap (px)</label>
+        <input id="gap" type="range" min="0" max="60" value="24" />
+      </div>
+      <div class="row">
+        <label>rule</label>
+        <div class="seg" style="gap:8px;flex-wrap:wrap">
+          <input id="rW" type="number" min="0" max="10" value="1" />
+          <select id="rS"><option>solid</option><option>dashed</option><option>dotted</option><option>double</option></select>
+          <input id="rC" type="text" value="#2c3d61" />
+        </div>
+      </div>
+      <div class="row">
+        <label>fill</label>
+        <div class="seg" id="fill">
+          <button data-v="balance" class="active">balance</button>
+          <button data-v="auto">auto</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Yükseklik</label>
+        <input id="height" type="range" min="200" max="700" value="340" />
+      </div>
+
+      <!-- Sahne -->
+      <div class="stage">
+        <div class="columns" id="cols">
+          <h4 class="span-all">Öne Çıkan Başlık (span: all)</h4>
+          <img class="illus span-all" src="https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?q=80&w=1200&auto=format&fit=crop" alt="örnek" />
+          <p>Çok sütunlu düzeni test ediyoruz. Bu yazı otomatik olarak sütunlara bölünecek. Böylece gazete tarzı bir görünüm elde edilir. İçerik uzun oldukça sütun akışı devam eder.</p>
+          <div class="card"><b>Kutu 1:</b> Kartların ortadan bölünmemesi için <code>break-inside: avoid</code> kullandık.</div>
+          <p>Flex/Grid ile fark: Multi-Column akış odaklıdır; satırlar bağımsız değildir, yalnızca metin/akışkan içeriklerin kolonlara dolması hedeflenir.</p>
+          <div class="card"><b>Kutu 2:</b> Farklı uzunluktaki kartlar dengeli dağıtılır; fakat satır/sütun hizası garanti edilmez.</div>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer id arcu ut nibh venenatis dictum. Donec tempor hendrerit velit, a tincidunt justo rutrum nec. Praesent in ligula auctor, fermentum sapien ac, elementum eros. Pellentesque id eros in neque dictum luctus. Nullam convallis, ipsum vitae feugiat feugiat, dolor arcu pulvinar est, sed pharetra magna mi sed elit.</p>
+          <p>Aliquam efficitur, ex quis ultricies venenatis, sem lectus efficitur turpis, non accumsan leo velit nec ante. Morbi et ipsum leo. Integer dictum sit amet nibh vitae malesuada. Vestibulum posuere neque nec ipsum malesuada, et facilisis dui lacinia.</p>
+          <div class="card"><b>Kutu 3:</b> İhtiyaç olursa başlık veya görseli <code>column-span: all</code> ile tüm sütunlara yay.</div>
+          <p>Vivamus convallis, nulla a suscipit dignissim, dui nisl ornare justo, nec dictum nisi dolor non magna. Suspendisse facilisis bibendum ligula, a fringilla massa.</p>
+        </div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+
+      <div class="tip">
+        <b>Hızlı reçete:</b> <code>.article{column-width: 320px; column-gap: 24px}</code> &nbsp; <code>h2,figure{column-span:all}</code> &nbsp; <code>.card{break-inside:avoid}</code>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+
+  const cols = $('#cols'), out = $('#cssOut');
+  let mode='count';
+
+  function bindSeg(id, cb){
+    $$('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
+      $$('#'+id+' button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); cb(b.dataset.v); render();
+    }));
+  }
+
+  bindSeg('mode', v=>{ mode=v; applyModel(); });
+  bindSeg('fill', v=>{ cols.style.columnFill = v; });
+
+  $('#count').addEventListener('input', applyModel);
+  $('#cwidth').addEventListener('input', applyModel);
+  $('#gap').addEventListener('input', e=>{ cols.style.columnGap = e.target.value+'px'; render(); });
+  $('#rW').addEventListener('input', e=>{ setRule(); render(); });
+  $('#rS').addEventListener('input', e=>{ setRule(); render(); });
+  $('#rC').addEventListener('input', e=>{ setRule(); render(); });
+  $('#height').addEventListener('input', e=>{ cols.style.height = e.target.value+'px'; render(); });
+
+  function setRule(){
+    const w = Math.max(0,+$('#rW').value||0);
+    const s = $('#rS').value;
+    const c = $('#rC').value.trim();
+    cols.style.columnRule = w+'px '+s+' '+c;
+  }
+
+  function applyModel(){
+    if(mode==='count'){
+      cols.style.columnCount = Math.max(1, +$('#count').value||3);
+      cols.style.columnWidth = '';
+    }else{
+      cols.style.columnWidth = $('#cwidth').value.trim() || '280px';
+      cols.style.columnCount = ''; // tarayıcı sığan kadar kolon üretir
+    }
+    render();
+  }
+
+  function render(){
+    const cs = getComputedStyle(cols);
+    out.textContent =
+`.columns{
+  ${cs.columnCount!=='auto' ? 'column-count: '+cs.columnCount+';' : ''}
+  ${cs.columnWidth!=='auto' ? 'column-width: '+cs.columnWidth+';' : ''}
+  column-gap: ${cs.columnGap};
+  column-rule: ${cs.columnRule};
+  column-fill: ${cs.columnFill};
+  height: ${cs.height};
+}
+.span-all{ column-span: all; }
+.card{ break-inside: avoid; }`;
+  }
+
+  (function init(){
+    setRule();
+    applyModel();
+  })();
+</script>
+
+</body>
+</html>

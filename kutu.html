@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 4) Kutu Modeli (Canlı Demo)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee;
+    --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  /* === DEMO KARTI === */
+  .demo{
+    background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px;
+  }
+  .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="range"], input[type="number"]{ width:100% }
+  input[type="number"]{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:8px; padding:8px 10px; width:110px
+  }
+  select, input[type="color"]{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:8px; padding:8px 10px;
+  }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+  .mini{
+    display:grid; grid-template-columns: repeat(4,1fr); gap:6px;
+  }
+  .mini input[type="number"]{ width:100% }
+
+  .stage{
+    margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:16px; background:
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      #0b1220;
+    overflow:auto;
+  }
+  .box{
+    background:#13213b;
+    color:#e5e7eb;
+    border:4px solid #3b82f6;
+    border-radius:12px;
+    padding:16px;
+    max-width:100%;
+    word-break:break-word;
+  }
+  .box p{ margin:.6rem 0 }
+  .scrollmark{
+    position:absolute; inset:0; pointer-events:none;
+  }
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{
+    margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem
+  }
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+
+  /* Küçük şema (m/p/b içerik) */
+  .schema{
+    display:grid; grid-template-columns: 1fr;
+    gap:6px; margin-top:10px;
+  }
+  .schema .layer{
+    display:flex; align-items:center; justify-content:space-between;
+    background:#0b1220; border:1px solid #1f2937; border-radius:10px; padding:8px 10px;
+  }
+  .layer b{ font-variant-numeric:tabular-nums }
+</style>
+</head>
+<body>
+
+<!-- ===== 4. KUTU MODELİ ===== -->
+<section id="kutu">
+  <h2>4️⃣ Kutu Modeli</h2>
+  <p class="muted">Kutu modeli; <b>content</b> (içerik) + <b>padding</b> + <b>border</b> + <b>margin</b>. <code>box-sizing</code> değeri “kutunun nasıl ölçüleceğini” belirler. Aşağıda özet ve canlı kontrol paneli var.</p>
+
+  <div class="grid">
+    <!-- === SOL: ŞEMATİK LİSTE === -->
+    <div>
+      <ul class="cheatsheet">
+        <li><code>width</code>/<code>height</code> + <code>min-*</code>/<code>max-*</code> → Boyutlandırma sınırları.</li>
+        <li><code>margin</code> (dış boşluk), <code>padding</code> (iç boşluk), <code>border</code> (çerçeve), <code>border-radius</code> (köşe).</li>
+        <li><code>box-sizing: content-box</code> (varsayılan) → <b>width</b> sadece içerik; padding/border eklenir.  
+            <code>box-sizing: border-box</code> → <b>width</b>; içerik+padding+border toplamıdır (layout için pratik).</li>
+        <li>Taşma yönetimi: <code>overflow</code>, <code>overflow-x</code>/<code>-y</code> → <code>visible</code> / <code>hidden</code> / <code>auto</code> / <code>scroll</code>.</li>
+        <li>Şekillendirme: <code>clip-path</code> → <code>circle()</code>, <code>ellipse()</code>, <code>inset()</code>, <code>polygon()</code>.</li>
+      </ul>
+
+      <div class="tip">
+        <b>Kural:</b> Uygulamada çoğu zaman <code>*{ box-sizing: border-box }</code> kullan. Bu, padding/border eklenince “kutu taşması” sürprizini bitirir.  
+        <b>Min/Max:</b> Responsive içerikte <code>min-width</code>/ <code>max-width: 100%</code> hayat kurtarır.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="demo">
+      <!-- Boyutlar -->
+      <div class="row">
+        <label>Genişlik</label>
+        <div class="seg" id="wMode">
+          <button data-v="px" class="active">px</button>
+          <button data-v="%">%</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>width</label>
+        <input id="width" type="range" min="100" max="700" value="360" />
+      </div>
+      <div class="row">
+        <label>height (px)</label>
+        <input id="height" type="range" min="80" max="400" value="160" />
+      </div>
+      <div class="row">
+        <label>min/max width (px)</label>
+        <div class="mini">
+          <input id="minw" type="number" value="120" />
+          <input id="maxw" type="number" value="9999" />
+          <input id="minh" type="number" value="80" />
+          <input id="maxh" type="number" value="9999" />
+        </div>
+      </div>
+
+      <!-- Box-sizing -->
+      <div class="row">
+        <label>box-sizing</label>
+        <div class="seg" id="bxs">
+          <button data-v="content-box">content-box</button>
+          <button data-v="border-box" class="active">border-box</button>
+        </div>
+      </div>
+
+      <!-- Margin / Padding -->
+      <div class="row">
+        <label>margin (px)</label>
+        <div class="mini">
+          <input id="mt" type="number" value="12" />
+          <input id="mr" type="number" value="12" />
+          <input id="mb" type="number" value="12" />
+          <input id="ml" type="number" value="12" />
+        </div>
+      </div>
+      <div class="row">
+        <label>padding (px)</label>
+        <div class="mini">
+          <input id="pt" type="number" value="16" />
+          <input id="pr" type="number" value="16" />
+          <input id="pb" type="number" value="16" />
+          <input id="pl" type="number" value="16" />
+        </div>
+      </div>
+
+      <!-- Border -->
+      <div class="row">
+        <label>border</label>
+        <div class="seg" id="bstyle">
+          <button data-v="none">none</button>
+          <button data-v="solid" class="active">solid</button>
+          <button data-v="dashed">dashed</button>
+          <button data-v="double">double</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>border-width (px)</label>
+        <input id="bw" type="range" min="0" max="20" value="4" />
+      </div>
+      <div class="row">
+        <label>border-color</label>
+        <input id="bc" type="color" value="#3b82f6" />
+      </div>
+
+      <!-- Radius -->
+      <div class="row">
+        <label>border-radius (px)</label>
+        <div class="mini">
+          <input id="r1" type="number" value="12" />
+          <input id="r2" type="number" value="12" />
+          <input id="r3" type="number" value="12" />
+          <input id="r4" type="number" value="12" />
+        </div>
+      </div>
+      <div class="row">
+        <label>radius kısayol</label>
+        <div class="seg" id="rp">
+          <button data-v="0">0</button>
+          <button data-v="12" class="active">12</button>
+          <button data-v="24">24</button>
+          <button data-v="9999">pill</button>
+        </div>
+      </div>
+
+      <!-- Overflow -->
+      <div class="row">
+        <label>overflow</label>
+        <div class="seg" id="ov">
+          <button data-v="visible">visible</button>
+          <button data-v="hidden">hidden</button>
+          <button data-v="auto" class="active">auto</button>
+          <button data-v="scroll">scroll</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>overflow-x / y</label>
+        <div class="seg" id="ovxy">
+          <button data-v="x:auto">x:auto</button>
+          <button data-v="x:hidden">x:hidden</button>
+          <button data-v="y:auto">y:auto</button>
+          <button data-v="y:scroll">y:scroll</button>
+        </div>
+      </div>
+
+      <!-- Clip-path -->
+      <div class="row">
+        <label>clip-path</label>
+        <div class="seg" id="clip">
+          <button data-v="none" class="active">none</button>
+          <button data-v="circle(50% at 50% 50%)">circle</button>
+          <button data-v="ellipse(60% 45% at 50% 50%)">ellipse</button>
+          <button data-v="inset(10% round 20px)">inset</button>
+          <button data-v="polygon(10% 10%, 90% 15%, 80% 90%, 15% 80%)">polygon</button>
+        </div>
+      </div>
+
+      <!-- SAHNE -->
+      <div class="stage" id="stage">
+        <div class="box" id="box">
+          <p><b>Kutu modeli demosu</b></p>
+          <p>Padding içerik ile border arasındaki iç boşluktur; margin ise dış boşluktur. Border, kutunun çerçevesidir. Box-sizing “genişliğin” neyi kapsadığını belirler.</p>
+          <p>Taşma testi: SüüüperUzunKelimeDenemesi-1234567890-abcdefg…</p>
+        </div>
+      </div>
+
+      <!-- Canlı ölçüler -->
+      <div class="schema">
+        <div class="layer"><span>content size</span><b id="szContent">-</b></div>
+        <div class="layer"><span>padding (t r b l)</span><b id="szPad">-</b></div>
+        <div class="layer"><span>border (t r b l)</span><b id="szBorder">-</b></div>
+        <div class="layer"><span>margin (t r b l)</span><b id="szMargin">-</b></div>
+        <div class="layer"><span>outer size (border box)</span><b id="szOuter">-</b></div>
+      </div>
+
+      <!-- Üretilen CSS -->
+      <span class="badge" id="stat">canlı css</span>
+      <pre id="code"></pre>
+
+      <div class="tip">
+        <b>Hızlı taktik:</b> Kart/bileşenlerde <code>border-box</code> ile sabit layout, içerikte <code>max-width: 100%</code>; taşma için <code>overflow: auto</code>.  
+        <b>Radius</b> için dört değer sırası: <code>tl tr br bl</code>. Elips radius istersen <code>border-radius: 30px/12px</code> sözdizimini kullan.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+
+  // Elemanlar
+  const box = $('#box'), stage = $('#stage'), code = $('#code'), stat = $('#stat');
+
+  // Kontroller
+  const width = $('#width'), height = $('#height');
+  const minw  = $('#minw'), maxw = $('#maxw'), minh = $('#minh'), maxh = $('#maxh');
+  const mt=$('#mt'), mr=$('#mr'), mb=$('#mb'), ml=$('#ml');
+  const pt=$('#pt'), pr=$('#pr'), pb=$('#pb'), pl=$('#pl');
+  const bw=$('#bw'), bc=$('#bc');
+
+  const r1=$('#r1'), r2=$('#r2'), r3=$('#r3'), r4=$('#r4');
+
+  // Birim modu (px / %)
+  let wUnit = 'px';
+  $$('#wMode button').forEach(b=>b.addEventListener('click', ()=>{
+    $$('#wMode button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    wUnit = b.dataset.v;
+    render();
+  }));
+
+  // box-sizing
+  $$('#bxs button').forEach(b=>b.addEventListener('click', ()=>{
+    $$('#bxs button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    box.style.boxSizing = b.dataset.v;
+    render();
+  }));
+
+  // border-style
+  $$('#bstyle button').forEach(b=>b.addEventListener('click', ()=>{
+    $$('#bstyle button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    box.style.borderStyle = b.dataset.v;
+    render();
+  }));
+
+  // radius presetleri
+  $$('#rp button').forEach(b=>b.addEventListener('click', ()=>{
+    $$('#rp button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const val = b.dataset.v;
+    [r1,r2,r3,r4].forEach(i=>i.value = val);
+    applyRadius();
+    render();
+  }));
+
+  // overflow
+  $$('#ov button').forEach(b=>b.addEventListener('click', ()=>{
+    $$('#ov button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    box.style.overflow = b.dataset.v;
+    render();
+  }));
+  // overflow-x/y birlikte
+  $$('#ovxy button').forEach(b=>b.addEventListener('click', ()=>{
+    const [axis,val]=b.dataset.v.split(':'); // x:auto gibi
+    if(axis==='x') box.style.overflowX = val;
+    if(axis==='y') box.style.overflowY = val;
+    render();
+  }));
+
+  // clip-path
+  $$('#clip button').forEach(b=>b.addEventListener('click', ()=>{
+    $$('#clip button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const v = b.dataset.v;
+    box.style.clipPath = v === 'none' ? 'none' : v;
+    render();
+  }));
+
+  // Dinleyiciler
+  [width,height,minw,maxw,minh,maxh,mt,mr,mb,ml,pt,pr,pb,pl,bw,bc,r1,r2,r3,r4]
+    .forEach(el=>el.addEventListener('input', ()=>{ applyBasic(); render(); }));
+
+  function applyBasic(){
+    // width/height
+    const w = wUnit==='%' ? Math.round(width.value/7)+'%' : width.value+'px';
+    box.style.width  = w;
+    box.style.height = height.value+'px';
+
+    // min/max
+    box.style.minWidth  = minw.value+'px';
+    box.style.maxWidth  = (maxw.value|0)>=9999 ? 'none' : maxw.value+'px';
+    box.style.minHeight = minh.value+'px';
+    box.style.maxHeight = (maxh.value|0)>=9999 ? 'none' : maxh.value+'px';
+
+    // margin/padding
+    box.style.marginTop    = mt.value+'px';
+    box.style.marginRight  = mr.value+'px';
+    box.style.marginBottom = mb.value+'px';
+    box.style.marginLeft   = ml.value+'px';
+
+    box.style.paddingTop    = pt.value+'px';
+    box.style.paddingRight  = pr.value+'px';
+    box.style.paddingBottom = pb.value+'px';
+    box.style.paddingLeft   = pl.value+'px';
+
+    // border
+    box.style.borderWidth = bw.value+'px';
+    box.style.borderColor = bc.value;
+  }
+
+  function applyRadius(){
+    const v = `${r1.value}px ${r2.value}px ${r3.value}px ${r4.value}px`;
+    box.style.borderRadius = v;
+  }
+
+  function render(){
+    // CSS dump
+    const cs = getComputedStyle(box);
+    const lines = [
+`.box{`,
+`  box-sizing: ${cs.boxSizing};`,
+`  width: ${cs.width};`,
+`  height: ${cs.height};`,
+`  min-width: ${cs.minWidth}; max-width: ${cs.maxWidth};`,
+`  min-height: ${cs.minHeight}; max-height: ${cs.maxHeight};`,
+`  margin: ${cs.marginTop} ${cs.marginRight} ${cs.marginBottom} ${cs.marginLeft};`,
+`  padding: ${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft};`,
+`  border: ${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor};`,
+`  border-radius: ${cs.borderTopLeftRadius} ${cs.borderTopRightRadius} ${cs.borderBottomRightRadius} ${cs.borderBottomLeftRadius};`,
+`  overflow: ${cs.overflow}; overflow-x: ${cs.overflowX}; overflow-y: ${cs.overflowY};`,
+`  clip-path: ${cs.clipPath || 'none'};`,
+`}`
+    ];
+    code.textContent = lines.join('\n');
+    stat.textContent = 'canlı css ('+Date.now().toString().slice(-5)+')';
+
+    // Ölçüler (içerik / padding / border / margin / dış ölçü)
+    const rect = box.getBoundingClientRect();
+    const pad  = [cs.paddingTop,cs.paddingRight,cs.paddingBottom,cs.paddingLeft].map(px=>+px.replace('px',''));
+    const brd  = [cs.borderTopWidth,cs.borderRightWidth,cs.borderBottomWidth,cs.borderLeftWidth].map(px=>+px.replace('px',''));
+    const mar  = [cs.marginTop,cs.marginRight,cs.marginBottom,cs.marginLeft].map(px=>+px.replace('px',''));
+
+    // content size: width/height - padding - border (hesap)
+    const contentW = rect.width - (pad[1]+pad[3]) - (brd[1]+brd[3]);
+    const contentH = rect.height - (pad[0]+pad[2]) - (brd[0]+brd[2]);
+    $('#szContent').textContent = `${Math.max(0,Math.round(contentW))}×${Math.max(0,Math.round(contentH))} px`;
+    $('#szPad').textContent     = `${pad[0]} ${pad[1]} ${pad[2]} ${pad[3]} px`;
+    $('#szBorder').textContent  = `${brd[0]} ${brd[1]} ${brd[2]} ${brd[3]} px`;
+    $('#szMargin').textContent  = `${mar[0]} ${mar[1]} ${mar[2]} ${mar[3]} px`;
+    $('#szOuter').textContent   = `${Math.round(rect.width)}×${Math.round(rect.height)} px`;
+  }
+
+  // Başlat
+  (function init(){
+    box.style.boxSizing = 'border-box';
+    applyBasic();
+    applyRadius();
+    // başlangıç stilleri
+    box.style.overflow = 'auto';
+    box.style.borderStyle = 'solid';
+    render();
+  })();
+</script>
+
+</body>
+</html>

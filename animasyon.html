@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 16) Animasyonlar (Keyframes) – Canlı Demo</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#9ca3af; --ring:#f59e0b; --accent:#22d3ee; --grid:#0d1324;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  section{
+    width:min(1100px,94%); margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.85); border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h2{margin:0 0 .5rem; font-size:1.6rem}
+  .muted{ color:var(--muted); font-size:.95rem }
+  ul.cheatsheet{ margin:0; padding-left:1.1rem }
+  .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
+
+  .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
+
+  .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
+  .row{ display:grid; grid-template-columns: 200px 1fr; gap:10px; align-items:center; margin:8px 0 }
+  .row label{ color:#cbd5e1; font-size:.95rem }
+  input[type="text"], input[type="number"], input[type="range"], select, textarea{
+    background:#0f172a; color:#e5e7eb; border:1px solid #233047; border-radius:10px; padding:8px 10px; width:100%;
+  }
+  textarea{ min-height:140px; font-family:ui-monospace,Menlo,Consolas,monospace }
+
+  .stage{
+    margin-top:12px; border:1px dashed #31405f; border-radius:12px; padding:16px; background:
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,
+      #0b1220;
+  }
+  .box{
+    width:160px; height:160px; border-radius:14px; background:var(--accent);
+    color:#0b1220; font-weight:900; display:flex; align-items:center; justify-content:center;
+    user-select:none; cursor:pointer; border:1px solid #1f2937;
+    margin:auto; position:relative; overflow:hidden;
+  }
+  .pulseBg{
+    position:absolute; inset:0; background: radial-gradient(closest-side, #fff3, transparent);
+    pointer-events:none; opacity:.0;
+  }
+  .log{
+    margin-top:10px; background:#0b1220; border:1px solid #203356; border-radius:10px; padding:10px; font-family:ui-monospace,monospace; font-size:.9rem; height:120px; overflow:auto;
+  }
+
+  .seg{ display:flex; flex-wrap:wrap; gap:6px }
+  .seg button{
+    padding:8px 10px; border:1px solid #25324a; background:#0f172a; color:#e5e7eb; border-radius:10px; cursor:pointer
+  }
+  .seg button.active{ border-color:var(--ring) }
+
+  .badge{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid #25324a; background:#0f172a; font-size:.8rem }
+  pre{ margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px; overflow:auto; font-size:.9rem }
+
+  .tip{ margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220 }
+  .note{ font-size:.85rem; color:#9ca3af }
+</style>
+</head>
+<body>
+
+<!-- ===== 16. ANİMASYON ===== -->
+<section id="animasyon">
+  <h2>1️⃣6️⃣ Animasyonlar (Keyframes)</h2>
+  <p class="muted">Bir veya daha fazla CSS değerini zaman içinde değiştirmek için <code>@keyframes</code> tanımlar, <code>animation-*</code> özellikleriyle oynatırsın. Yön (<code>animation-direction</code>), doldurma (<code>animation-fill-mode</code>), gecikme ve tekrar sayısı ile davranış netleşir.</p>
+
+  <div class="grid">
+    <!-- === SOL: ÖZET === -->
+    <div>
+      <ul class="cheatsheet">
+        <li>Temel: <code>@keyframes</code>, <code>animation-name</code>, <code>animation-duration</code>, <code>animation-timing-function</code>, <code>animation-iteration-count</code>.</li>
+        <li>Yön/Doldurma: <code>animation-direction: normal | reverse | alternate | alternate-reverse</code>, <code>animation-fill-mode: none | forwards | backwards | both</code></li>
+        <li>Diğer: <code>animation-delay</code>, <code>animation-play-state: running | paused</code></li>
+        <li>Kısayol: <code>animation: name duration timing delay iteration direction fill-mode</code></li>
+      </ul>
+      <div class="tip">
+        <b>Kural:</b> Mikro etkileşimlerde süre 150–300ms; vurgularda 300–700ms iyi çalışır. “Sonsuz dönen”lere dozaj: dikkat dağıtma.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo" id="panel">
+      <!-- Preset + Keyframes -->
+      <div class="row">
+        <label>Hazır şablon</label>
+        <div class="seg" id="preset">
+          <button data-k="pulse" class="active">pulse</button>
+          <button data-k="bounce">bounce</button>
+          <button data-k="slide">slide-x</button>
+          <button data-k="spin">spin</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Keyframes (@keyframes <span id="kfnameLabel">pulse</span>)</label>
+        <textarea id="kfsrc"></textarea>
+      </div>
+
+      <!-- Özellikler -->
+      <div class="row"><label>name</label><input id="name" type="text" value="pulse"></div>
+      <div class="row"><label>duration (ms)</label><input id="dur" type="range" min="80" max="5000" value="2000"></div>
+      <div class="row">
+        <label>timing-function</label>
+        <div class="seg" id="timing">
+          <button data-v="ease" class="active">ease</button>
+          <button data-v="linear">linear</button>
+          <button data-v="ease-in-out">ease-in-out</button>
+          <button data-v="cubic-bezier(.2,.8,.2,1)">custom</button>
+        </div>
+      </div>
+      <div class="row"><label>delay (ms)</label><input id="delay" type="range" min="0" max="3000" value="0"></div>
+      <div class="row"><label>iteration-count</label>
+        <div class="seg">
+          <input id="iter" type="number" min="1" max="50" value="infinite" placeholder="infinite" />
+        </div>
+      </div>
+      <div class="row"><label>direction</label>
+        <select id="dir"><option>normal</option><option>reverse</option><option selected>alternate</option><option>alternate-reverse</option></select>
+      </div>
+      <div class="row"><label>fill-mode</label>
+        <select id="fill"><option>none</option><option selected>both</option><option>forwards</option><option>backwards</option></select>
+      </div>
+      <div class="row"><label>play-state</label>
+        <div class="seg" id="play">
+          <button data-v="running" class="active">running</button>
+          <button data-v="paused">paused</button>
+        </div>
+      </div>
+
+      <!-- Sahne -->
+      <div class="stage">
+        <div class="box" id="box">
+          <div class="pulseBg" id="pulseBg"></div>
+          <span id="boxText">ANIM</span>
+        </div>
+        <div class="note" style="text-align:center;margin-top:8px">Kutuyu tıklayarak da <code>paused/running</code> arasında geçiş yapabilirsin.</div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <label>Olaylar</label>
+        <div class="log" id="log"></div>
+      </div>
+
+      <span class="badge">üretilen css</span>
+      <pre id="cssOut"></pre>
+
+      <div class="tip">
+        <b>Hızlı reçete:</b> <code>@keyframes pulse{from{transform:scale(1)} to{transform:scale(1.06)}}</code> &nbsp;&nbsp;
+        <code>.el{animation:pulse .6s ease-in-out infinite alternate}</code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Dinamik keyframes eklemek için -->
+<style id="kf"></style>
+
+<script>
+  const $  = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+
+  const kfStyle = $('#kf'), kfsrc = $('#kfsrc'), nameInp=$('#name'), kfnameLabel=$('#kfnameLabel');
+  const box=$('#box'), txt=$('#boxText'), bg=$('#pulseBg'), log=$('#log'), out=$('#cssOut');
+
+  // ==== Presetler ====
+  const PRESETS = {
+    pulse:
+`from{ transform: scale(1);   box-shadow:0 0 0 rgba(255,255,255,.0) }
+to  { transform: scale(1.08); box-shadow:0 18px 40px rgba(0,0,0,.35) }`,
+    bounce:
+`0%{ transform: translateY(0) }
+30%{ transform: translateY(-20px) }
+50%{ transform: translateY(0) }
+70%{ transform: translateY(-10px) }
+100%{ transform: translateY(0) }`,
+    slide:
+`0%{ transform: translateX(-30%) ; opacity:.4 }
+100%{ transform: translateX(0) ; opacity:1 }`,
+    spin:
+`from{ transform: rotate(0deg) }
+to  { transform: rotate(360deg) }`
+  };
+
+  function setPreset(key){
+    kfsrc.value = PRESETS[key].trim();
+    nameInp.value = key;
+    kfnameLabel.textContent = key;
+    injectKeyframes();
+    render();
+  }
+
+  function bindSeg(id, cb){
+    $$('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
+      $$('#'+id+' button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); cb(b.dataset.v || b.dataset.k); render();
+    }));
+  }
+
+  bindSeg('preset', setPreset);
+  bindSeg('timing', v=> state.timing = v);
+  bindSeg('play', v=> state.play = v);
+
+  // ==== State ====
+  const state = {
+    timing: 'ease',
+    play: 'running'
+  };
+
+  // ==== Inputs ====
+  const dur=$('#dur'), delay=$('#delay'), iter=$('#iter'), dir=$('#dir'), fill=$('#fill');
+
+  [kfsrc,nameInp,dur,delay,iter,dir,fill].forEach(el=>el.addEventListener('input', ()=>{
+    if(el===kfsrc || el===nameInp) injectKeyframes();
+    render();
+  }));
+
+  // Kutuyu tıkla: pause/resume
+  box.addEventListener('click', ()=>{
+    state.play = (state.play==='running') ? 'paused' : 'running';
+    // butonlara da yansıt
+    $$('#play button').forEach(b=>b.classList.remove('active'));
+    $(`#play button[data-v="${state.play}"]`).classList.add('active');
+    render(true);
+  });
+
+  // ==== Keyframes iğnesi ====
+  function injectKeyframes(){
+    const name = nameInp.value.trim() || 'demo';
+    const body = kfsrc.value.trim() || 'from{opacity:0} to{opacity:1}';
+    kfStyle.textContent = `@keyframes ${name}{\n${body}\n}`;
+  }
+
+  // ==== Olaylar (log) ====
+  ['animationstart','animationiteration','animationend'].forEach(evt=>{
+    box.addEventListener(evt, e=>{
+      const t = new Date().toLocaleTimeString();
+      const line = `[${t}] ${evt} → ${e.animationName} (${Math.round(e.elapsedTime*1000)}ms)`;
+      const p=document.createElement('div'); p.textContent=line;
+      log.prepend(p);
+    });
+  });
+
+  // Hafif arkaplan nabız: sadece pulse preset’te anlamlı görsel destek
+  function bgPulse(on){
+    bg.style.transition='opacity .25s ease';
+    bg.style.opacity = on ? '.4' : '0';
+  }
+
+  // ==== CSS çıktısı & uygulama ====
+  function render(skipBlink){
+    const name = nameInp.value.trim() || 'demo';
+    let d = +dur.value||0;
+    let de = +delay.value||0;
+    let it = iter.value.trim() || 'infinite';
+    const tm = state.timing;
+    const di = dir.value;
+    const fm = fill.value;
+    const ps = state.play;
+
+    const shorthand = `${name} ${d}ms ${tm} ${de}ms ${it} ${di} ${fm}`;
+
+    box.style.animation = shorthand;
+    box.style.animationPlayState = ps;
+
+    // Başlık değişikliği & nabız desteği
+    txt.textContent = name.toUpperCase();
+    bgPulse(name==='pulse' && ps==='running');
+
+    out.textContent =
+`@keyframes ${name}{
+${kfsrc.value.trim()}
+}
+
+.box{
+  animation: ${shorthand};
+  animation-play-state: ${ps};
+}`;
+
+    if(!skipBlink){
+      box.style.outline = '2px solid rgba(255,255,255,.18)';
+      setTimeout(()=>box.style.outline='none', 120);
+    }
+  }
+
+  // ==== Başlat ====
+  (function init(){
+    setPreset('pulse'); // keyframes yükle
+    state.timing='ease';
+    state.play='running';
+    render();
+  })();
+</script>
+
+</body>
+</html>

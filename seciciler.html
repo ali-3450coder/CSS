@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS Ansiklopedisi – 1) Seçiciler (Canlı Demo)</title>
+<style>
+  /* ========= TEMA / GENEL ========= */
+  :root{
+    --bg:#0f172a;          /* sayfa arka planı */
+    --card:#111827;        /* kart arka planı */
+    --muted:#9ca3af;       /* ikincil metin */
+    --accent:#22d3ee;      /* vurgu */
+    --ok:#34d399;          /* başarılı vurgu */
+    --bad:#f43f5e;         /* hata */
+    --ring:#f59e0b;        /* highlight çerçevesi */
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 10% 0%, #1f2937 0, #0b1020 45%, var(--bg) 100%);
+    color:#e5e7eb; line-height:1.6;
+  }
+  h1,h2{margin:0 0 .5rem}
+  h2{font-size:1.6rem}
+  a{color:#7dd3fc}
+
+  section{
+    width:min(1100px, 94%);
+    margin:48px auto; padding:28px;
+    background:rgba(17,24,39,.8);  /* cam gibi koyu panel */
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap:22px;
+  }
+  @media (max-width:900px){ .grid{ grid-template-columns: 1fr; } }
+
+  /* ========== SOL TARAF: TEORİ LİSTE ========== */
+  ul.selector-cheatsheet{
+    margin: 0; padding-left: 1.1rem;
+  }
+  .selector-cheatsheet code{
+    background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px;
+  }
+  .muted{ color: var(--muted); font-size:.95rem }
+
+  /* ========== SAĞ TARAF: DEMO ========== */
+  .demo{
+    background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px;
+  }
+  .controls{
+    display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;
+  }
+  .controls input{
+    flex:1 1 260px; padding:10px 12px; background:#0f172a; color:#e5e7eb;
+    border:1px solid #1f2937; border-radius:10px; outline:none;
+  }
+  .controls button{
+    padding:10px 12px; background:#0f172a; color:#e5e7eb; border:1px solid #233047;
+    border-radius:10px; cursor:pointer;
+  }
+  .controls button:hover{ border-color:#35507a }
+  .badge{
+    display:inline-block; padding:4px 8px; border-radius:999px; font-size:.8rem;
+    border:1px solid #25324a; background:#0f172a; margin-left:8px;
+  }
+
+  /* Demo içeriği: küçük bir “sayfa” ağacı */
+  .page{
+    display:grid; grid-template-columns: 220px 1fr; gap:12px;
+  }
+  .card{
+    background:var(--card); border:1px solid #1f2937; border-radius:12px; padding:12px;
+  }
+  nav.card ul{margin:0; padding-left:18px}
+  .hero{ background: linear-gradient(120deg,#0b1220,#0f172a 40%, #0b1220); border:1px dashed #24324a }
+  .hero h3{ margin:.2rem 0 }
+  .pill{ display:inline-block; padding:.2rem .6rem; border:1px solid #2b3a5a; border-radius:999px; font-size:.8rem }
+
+  /* ========== Vurgulama ========== */
+  .__match{
+    outline:3px solid var(--ring);
+    box-shadow: 0 0 0 6px rgba(245,158,11,.15);
+    position:relative;
+  }
+  .__match::after{
+    content:"match";
+    position:absolute; top:-10px; right:-10px;
+    font-size:.7rem; background:var(--ring); color:#1f1302; border-radius:6px; padding:2px 6px;
+  }
+
+  /* Küçük ipucu blokları */
+  .tip{
+    margin-top:12px; padding:10px 12px; border:1px dashed #334155; border-radius:10px; background:#0b1220;
+  }
+
+  /* Kod örnekleri için küçük görünüm */
+  pre{
+    margin:10px 0; padding:10px 12px; background:#090f1a; border:1px solid #1f2937; border-radius:10px;
+    overflow:auto; font-size:.9rem;
+  }
+</style>
+</head>
+<body>
+
+<section id="seciciler">
+  <h2>1️⃣ Seçiciler</h2>
+  <p class="muted">Aşağıdaki kısımda hem “teori” (solda şematik liste) hem de “canlı demo” (sağda arama kutusu) var. Kendi seçicini yaz, eşleşen öğeler anında <em>vurgulansın</em>.</p>
+
+  <div class="grid">
+    <!-- === SOL: Şematik Liste + Kısa Açıklamalar === -->
+    <div>
+      <ul class="selector-cheatsheet">
+        <li><code>*</code> → <b>Evrensel</b>: tüm elemanlar.</li>
+        <li><code>div</code>, <code>p</code> → <b>Tür</b>/<i>Type</i>: etiket adına göre (yalnız o tür).</li>
+        <li><code>.class</code> / <code>#id</code> → <b>Sınıf</b> / <b>ID</b> seçimi (ID benzersiz olmalı).</li>
+        <li><b>Gruplama</b>: <code>h1, h2, h3</code> (aynı kuralları birden çok seçiciye uygular).</li>
+        <li><b>Kombinatörler</b>:
+          <ul>
+            <li><code>div p</code> (descendant/soyundan gelen)</li>
+            <li><code>ul &gt; li</code> (child/doğrudan çocuk)</li>
+            <li><code>h2 + p</code> (adjacent: hemen sonraki kardeş)</li>
+            <li><code>h2 ~ p</code> (general sibling: sonraki tüm kardeşler)</li>
+          </ul>
+        </li>
+        <li><b>Attribute</b>:
+          <ul>
+            <li><code>a[target="_blank"]</code> (tam eşleşme)</li>
+            <li><code>a[href^="https"]</code> (başlangıç)</li>
+            <li><code>a[href$=".pdf"]</code> (bitiş)</li>
+            <li><code>a[href*="docs"]</code> (içerir)</li>
+            <li><code>[lang|="en"]</code> (tam <i>en</i> veya <i>en-*</i>)</li>
+            <li><code>[title~="pro"]</code> (boşlukla ayrılmış listede kelime)</li>
+            <li><code>[data-role="Admin" i]</code> (büyük/küçük harf duyarsız)</li>
+          </ul>
+        </li>
+        <li><b>Pseudo-class</b>:
+          <ul>
+            <li><code>:hover</code>, <code>:focus</code>, <code>:active</code></li>
+            <li><code>:first-child</code>, <code>:last-child</code>, <code>:nth-child()</code>, <code>:nth-of-type()</code></li>
+            <li><code>:not(sel)</code>, <code>:checked</code>, <code>:disabled</code>, <code>:target</code>, <code>:valid</code>/<code>:invalid</code></li>
+          </ul>
+        </li>
+        <li><b>Pseudo-element</b>:
+          <ul>
+            <li><code>::before</code>, <code>::after</code> (sanal içerik)</li>
+            <li><code>::first-line</code>, <code>::first-letter</code>, <code>::marker</code>, <code>::selection</code></li>
+          </ul>
+        </li>
+        <li><b>Modern</b>:
+          <ul>
+            <li><code>:is(A, B, C)</code> → “En spesifik argümanın” özgüllüğünü alır.</li>
+            <li><code>:where(A, B)</code> → özgüllük <b>0</b> (stil çatışmalarını yumuşatmak için ideal).</li>
+            <li><code>:has(sel)</code> → <b>ebeveyn</b> seçer (<i>card</i> içinde resim varsa kartı boya gibi).</li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="tip">
+        <b>Özgüllük (specificity) kısayolu:</b> inline stil &gt; <code>#id</code> &gt; <code>.class</code>/<code>[attr]</code>/<code>:pseudo-class</code> &gt; <code>tag</code>/<code>::pseudo-element</code>. <code>!important</code> hepsini ezer ama ölçülü kullan.
+      </div>
+    </div>
+
+    <!-- === SAĞ: CANLI DEMO === -->
+    <div class="demo">
+      <div class="controls">
+        <!-- Kullanıcının istediği seçici metnini girdiği alan -->
+        <input id="selectorInput" placeholder="Bir CSS seçici yazın, örn: .card .pill, ul > li:nth-child(2), section:has(a[target=_blank])" />
+        <button data-eg="*">* (tümü)</button>
+        <button data-eg=".card">.card</button>
+        <button data-eg="#hero">#hero</button>
+        <button data-eg="ul > li">ul > li</button>
+        <button data-eg="h3 + p">h3 + p</button>
+        <button data-eg="a[target=&quot;_blank&quot;]">a[target="_blank"]</button>
+        <button data-eg="section:has(img)">:has()</button>
+        <span id="count" class="badge">0 eşleşme</span>
+      </div>
+
+      <!-- Demo sayfa ağacı: çeşitli etiket, class, id, attribute içerir -->
+      <div class="page">
+        <nav class="card" aria-label="Site">
+          <strong>Menü</strong>
+          <ul>
+            <li class="pill" data-role="admin">Ana Sayfa</li>
+            <li class="pill" data-role="editor">Blog</li>
+            <li class="pill" data-role="member">Hakkımızda</li>
+          </ul>
+          <a href="https://example.com/guide.pdf" target="_blank" title="pro seviye döküman">PDF (target=_blank)</a>
+        </nav>
+
+        <main class="card">
+          <section id="hero" class="hero">
+            <h3>Hero Başlık</h3>
+            <p class="muted">Bu alan bir <code>#hero</code> kutusu.</p>
+          </section>
+
+          <section class="articles">
+            <article class="card">
+              <h3 class="title">Makale 1</h3>
+              <p>İçerik paragrafı. <span class="pill">etiket</span></p>
+              <img src="https://dummyimage.com/120x60/1f2937/e5e7eb.png&text=img" alt="örnek" />
+            </article>
+
+            <article class="card featured" lang="en-US">
+              <h3 class="title">Makale 2</h3>
+              <p class="muted">Dil: <code>en-US</code> ( <code>[lang|="en"]</code> ile yakalanır )</p>
+            </article>
+          </section>
+        </main>
+      </div>
+
+      <div class="tip">
+        <b>Örnekler:</b>
+        <code>.card .pill</code>, <code>article.card:nth-of-type(2)</code>,
+        <code>[data-role="admin" i]</code>, <code>a[href$=".pdf"]</code>,
+        <code>section:has(img)</code>, <code>:is(h1,h2,h3) + p</code>, <code>:where(.card) p</code>
+      </div>
+
+      <pre><!-- Küçük bilgi: Modern seçicilerin kısa notları -->
+/* :is() → argümanlardan en spesifik olanın özgüllüğünü alır */
+:is(h1, h2, h3) + p { margin-top: .25rem; }
+
+/* :where() → özgüllük 0. “varsayılan çerçeve” gibi kullan */
+:where(.card) p { line-height: 1.6; }
+
+/* :has() → ebeveyni seçer: img içeren section'ları vurgula */
+section:has(img) { border-color: var(--accent); }
+
+/* Attribute çeşitleri */
+a[href^="https"] { text-decoration: underline; }     /* https ile başlar */
+a[href$=".pdf"]  { color: var(--ok); }               /* .pdf ile biter  */
+a[title~="pro"]  { font-style: italic; }             /* 'pro' kelimesi  */
+[lang|="en"]     { outline: 2px dashed #334155; }    /* en veya en-*    */
+      </pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  // ========== CANLI DEMO JS ==========
+  // Amaç: input'a yazılan CSS seçiciyi querySelectorAll ile arayıp
+  // bulunan öğeleri geçici bir highlight sınıfı (__match) ile vurgulamak.
+  const input  = document.getElementById('selectorInput');
+  const count  = document.getElementById('count');
+  const page   = document.querySelector('#seciciler .page');
+
+  // Önceki eşleşmeleri temizle
+  function clearMatches(){
+    page.querySelectorAll('.__match').forEach(el => el.classList.remove('__match'));
+  }
+
+  // Seçici uygula (hata yakalama ile)
+  function applySelector(sel){
+    clearMatches();
+    let n = 0;
+    if(!sel || !sel.trim()){
+      count.textContent = '0 eşleşme';
+      return;
+    }
+    try{
+      const found = page.querySelectorAll(sel);
+      found.forEach(el => el.classList.add('__match'));
+      n = found.length;
+      count.textContent = n + ' eşleşme';
+      count.style.borderColor = n ? '#2b5a2b' : '#5a2b2b';
+      count.style.color = n ? '#d1fae5' : '#fee2e2';
+      count.style.background = n ? '#0a2214' : '#2a0b12';
+    }catch(err){
+      // Geçersiz seçici: kullanıcıya kısa bir geri bildirim ver
+      count.textContent = 'Geçersiz seçici';
+      count.style.borderColor = '#5a2b2b';
+      count.style.color = '#fee2e2';
+      count.style.background = '#2a0b12';
+    }
+  }
+
+  input.addEventListener('input', e => applySelector(e.target.value));
+
+  // Hızlı örnek butonları
+  document.querySelectorAll('.controls button[data-eg]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      input.value = btn.dataset.eg;
+      applySelector(input.value);
+      input.focus();
+      input.select();
+    });
+  });
+</script>
+
+</body>
+</html>

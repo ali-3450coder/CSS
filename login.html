@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login – CSS Ansiklopedisi</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --accent:#22d3ee; --muted:#9ca3af;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(135deg,#1e293b,#0f172a);
+    color:#e5e7eb; display:flex; flex-direction:column;
+    min-height:100vh; justify-content:center; align-items:center;
+  }
+  section.login{
+    width:min(380px,90%);
+    background:rgba(255,255,255,.05);
+    backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.1);
+    padding:28px; border-radius:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+    display:flex; flex-direction:column; gap:16px;
+    animation:fadeIn .6s ease;
+  }
+  section.login h2{margin:0 0 10px;text-align:center}
+  .row{display:flex; align-items:center; gap:8px;
+       padding:10px 12px; background:#0b1220; border-radius:10px;
+       border:1px solid #1f2937;}
+  .row input{
+    flex:1; border:none; outline:none;
+    background:transparent; color:#fff;
+    font-size:1rem;
+  }
+  .row input::placeholder{color:#9ca3af}
+  .buttons{display:flex; gap:10px; margin-top:6px}
+  .btn{
+    flex:1; padding:10px; border:none;
+    border-radius:10px; font-weight:600; cursor:pointer;
+    background:var(--accent); color:#0f172a;
+    transition:background .25s, transform .2s;
+  }
+  .btn:hover{ background:color-mix(in srgb, var(--accent) 80%, white);
+              transform:translateY(-2px) }
+  a{color:var(--muted); font-size:.9rem; text-align:center; text-decoration:none}
+  a:hover{color:var(--accent)}
+  footer{margin-top:24px; font-size:.8rem; color:#9ca3af; text-align:center}
+
+  @keyframes fadeIn{from{opacity:0; transform:translateY(12px)}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<section id="login" class="login">
+  <h2>🔑 Login</h2>
+  <div class="row">
+    <span>👤</span>
+    <input type="text" placeholder="Kullanıcı Adı" />
+  </div>
+  <div class="row">
+    <span>🔒</span>
+    <input type="password" placeholder="Şifre" />
+  </div>
+  <div class="buttons">
+    <button class="btn" type="submit">Giriş</button>
+    <button class="btn" type="button">Kaydol</button>
+  </div>
+  <a href="#">Şifremi Unuttum?</a>
+</section>
+
+<footer>© 2025 CSS Ansiklopedisi – Şef Edition</footer>
+
+</body>
+</html>
