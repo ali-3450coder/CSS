@@ -26,6 +26,7 @@
   .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
 
   .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  .grid > *, .row > *, .mediawrap > *{ min-width:0 } /* içerik kartın dışına taşmasın */
   @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
 
   /* === DEMO KARTI === */
@@ -63,7 +64,7 @@
   .mediawrap{
     margin-top:14px; display:grid; grid-template-columns: 1fr 1fr; gap:12px;
   }
-  @media (max-width:700px){ .mediawrap{ grid-template-columns:1fr } }
+  .mediawrap{ grid-template-columns:1fr }
   .mediabox{
     border:1px solid #25324a; border-radius:12px; padding:8px; background:#0b1220;
   }

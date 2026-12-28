@@ -35,6 +35,8 @@
   .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
 
   .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  .grid > *, .row > *{ min-width:0 } /* içerik kartın dışına taşmasın */
+  .stage{ overflow-x:auto } /* geniş kapsayıcı kendi kutusunda kaysın */
   @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
 
   .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
@@ -195,7 +197,7 @@
       </div>
       <div class="stage ratioWrap">
         <div class="ratioBox" id="rBox">
-          <img alt="örnek" src="https://images.unsplash.com/photo-1520975922327-2da7f3b2b2eb?q=80&w=1200&auto=format&fit=crop" />
+          <img alt="örnek" src="https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?q=80&w=1200&auto=format&fit=crop" />
           <span class="label" id="rLabel">16:9</span>
         </div>
       </div>

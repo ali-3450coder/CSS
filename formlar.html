@@ -30,6 +30,7 @@
   .cheatsheet code{ background:#0b1220; border:1px solid #1f2937; padding:.08rem .35rem; border-radius:6px }
 
   .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:22px }
+  .grid > *, .row > *, .form > *, .field > *{ min-width:0 } /* içerik kartın dışına taşmasın */
   @media (max-width:1000px){ .grid{ grid-template-columns:1fr } }
 
   .demo{ background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:16px; }
@@ -52,6 +53,8 @@
   @media (max-width:900px){ .form{ grid-template-columns:1fr } }
 
   .field{ display:grid; gap:6px }
+  .field .control{ max-width:100% }
+  .field .seg{ flex-wrap:wrap }
   .field label{ font-size:.9rem; color:#b9c6dc }
   .control{
     padding: var(--pad);
